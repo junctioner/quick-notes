@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans,+PingFang+SC,+HarmonyOS+Sans,+system-ui,+sans-serif:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-secondary-container":"#6b6246","on-tertiary-fixed":"#101e18","error":"#ba1a1a","secondary-fixed-dim":"#d2c6a4","primary-fixed":"#d6e3ff","inverse-on-surface":"#f1f1ef","secondary":"#665e42","surface":"#f9f9f7","tertiary-container":"#68786f","on-tertiary-fixed-variant":"#3b4a42","on-background":"#1a1c1b","on-primary":"#ffffff","primary":"#355c98","on-secondary":"#ffffff","secondary-fixed":"#eee2bf","on-primary-container":"#fefcff","surface-container-low":"#f4f4f2","inverse-primary":"#aac7ff","tertiary":"#505f57","surface-container":"#eeeeec","on-primary-fixed":"#001b3e","on-secondary-fixed":"#211b06","on-surface-variant":"#434750","tertiary-fixed-dim":"#bacac0","tertiary-fixed":"#d6e7dc","error-container":"#ffdad6","on-surface":"#1a1c1b","primary-fixed-dim":"#aac7ff","surface-container-lowest":"#ffffff","outline-variant":"#c3c6d1","inverse-surface":"#2f3130","on-secondary-fixed-variant":"#4e462c","on-error":"#ffffff","primary-container":"#4f75b2","outline":"#737781","surface-variant":"#e2e3e1","on-tertiary-container":"#f5fff7","on-tertiary":"#ffffff","surface-bright":"#f9f9f7","surface-container-highest":"#e2e3e1","on-error-container":"#93000a","background":"#f9f9f7","surface-dim":"#dadad8","surface-tint":"#385e9a","on-primary-fixed-variant":"#1b4681","secondary-container":"#ecdfbc","surface-container-high":"#e8e8e6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-lg":"1.5rem","space-xl":"2rem","gutter":"0.75rem","gutter-sm":"0.5rem","margin":"1rem","space-md":"1rem","space-lg":"1.5rem","space-xs":"0.25rem","space-sm":"0.5rem"},"fontFamily":{"body-lg":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"headline-lg":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"label-md":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"body-md":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"headline-lg-mobile":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"label-sm":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"headline-md":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"body-sm":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""],"headline-sm":["\"Noto Sans, PingFang SC, HarmonyOS Sans, system-ui, sans-serif\""]},"fontSize":{"body-lg":["17px",{"lineHeight":"26px","fontWeight":"400"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"500"}],"headline-md":["22px",{"lineHeight":"30px","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","fontWeight":"600"}]}}}}</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen selection:bg-secondary-container selection:text-on-secondary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] pt-safe"><div class="h-14 px-margin flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="返回" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><span class="font-headline-sm text-headline-sm text-on-surface ml-space-xs tracking-tight">Note Editor</span></div><div class="flex items-center gap-space-xs"><button aria-label="撤销" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">undo</span></button><button aria-label="重做" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">redo</span></button><button aria-label="固定笔记" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">push_pin</span></button><button aria-label="更多选项" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-14 pb-14 bg-surface min-h-screen"><div class="flex flex-col w-full relative select-none">
+<!-- Immersive Canvas Backdrop (Dark slate paper ambient) -->
+<div class="fixed inset-0 z-0 bg-[#16181b]/95 backdrop-blur-2xl transition-colors duration-500">
+<div class="absolute inset-0 opacity-[0.035] pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+</div>
+<!-- Floating Top Navigation Bar (Layered above backdrop) -->
+<header class="fixed top-0 inset-x-0 z-30 pt-safe px-margin pointer-events-none">
+<div class="h-16 flex items-center justify-between pointer-events-auto">
+<!-- Back / Exit lightbox pill button -->
+<button aria-label="关闭预览" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-white/90 backdrop-blur-md flex items-center justify-center shadow-sm transition-all" onclick="history.back()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<!-- Center Title & Status HUD -->
+<div class="flex flex-col items-center justify-center text-center px-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<h1 class="font-headline-sm text-body-md text-white/95 font-medium tracking-tight">速写草图 · 想法结构</h1>
+</div>
+<p class="font-label-sm text-label-sm text-white/50 tracking-wider font-mono">画布 1/1 · 原生矢量 100%</p>
+</div>
+<!-- Right Action Tools -->
+<div class="flex items-center gap-space-xs">
+<!-- Re-edit Button Pill -->
+<button aria-label="继续编辑" class="h-9 px-3 rounded-full bg-primary/80 hover:bg-primary active:scale-95 text-on-primary backdrop-blur-md flex items-center gap-1.5 shadow-md shadow-primary/20 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+<span class="font-label-md text-label-md">编辑</span>
+</button>
+<!-- Share & Export -->
+<button aria-label="分享与导出" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-white/90 backdrop-blur-md flex items-center justify-center transition-all" type="button">
+<span class="material-symbols-outlined text-[19px]">ios_share</span>
+</button>
+<!-- More Options Dropdown Trigger -->
+<button aria-label="更多操作" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-white/90 backdrop-blur-md flex items-center justify-center transition-all" id="moreBtn" type="button">
+<span class="material-symbols-outlined text-[19px]">more_vert</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Interactive Context Menu Modal (Hidden by default, triggered by moreBtn) -->
+<div class="fixed right-4 top-20 z-40 hidden w-48 rounded-2xl bg-[#23252a]/95 backdrop-blur-xl p-1.5 shadow-2xl text-white/90 transition-all animate-in fade-in zoom-in-95 duration-150" id="contextMenu">
+<button class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left rounded-xl hover:bg-white/10 active:bg-white/15 text-body-sm font-body-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-white/70">photo_library</span>
+<span>存至系统相册</span>
+</button>
+<button class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left rounded-xl hover:bg-white/10 active:bg-white/15 text-body-sm font-body-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-white/70">code</span>
+<span>复制 SVG 代码</span>
+</button>
+<button class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left rounded-xl hover:bg-white/10 active:bg-white/15 text-body-sm font-body-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-white/70">picture_as_pdf</span>
+<span>导出矢量 PDF</span>
+</button>
+<div class="h-px bg-white/10 my-1"></div>
+<button class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left rounded-xl hover:bg-error/20 active:bg-error/30 text-error font-body-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-error">delete</span>
+<span>移除此草图</span>
+</button>
+</div>
+<!-- Center Canvas Lightbox Viewport -->
+<div class="relative z-10 w-full min-h-[calc(100vh-140px)] flex flex-col items-center justify-center p-margin overflow-hidden">
+<!-- Canvas Ambient Control Badges (Floating on edges of viewport) -->
+<div class="w-full max-w-sm flex items-center justify-between mb-3 px-1 pointer-events-auto">
+<!-- Grid Status Pill Toggle -->
+<button class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md flex items-center gap-1.5 text-white/75 active:scale-95 transition-all" id="toggleGridBtn" type="button">
+<span class="material-symbols-outlined text-[14px]">grain</span>
+<span class="font-label-sm text-label-sm font-mono" id="gridLabel">点阵网格: 开</span>
+</button>
+<!-- Zoom HUD Pill -->
+<div class="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md flex items-center gap-1.5 text-white/75 font-mono">
+<span class="material-symbols-outlined text-[14px]">zoom_in</span>
+<span class="font-label-sm text-label-sm" id="zoomPercentage">100% · 双击缩放</span>
+</div>
+</div>
+<!-- The Tangible Floating Paper Sheet -->
+<div class="relative w-full max-w-sm aspect-[4/5] rounded-2xl bg-[#fafaf8] text-[#252525] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8),0_0_1px_1px_rgba(255,255,255,0.08)] overflow-hidden transition-transform duration-300 ease-out flex flex-col items-center justify-between p-6" id="sketchCanvasWrapper">
+<!-- Dot-grid Paper Texture Pattern Overlay -->
+<div class="absolute inset-0 pointer-events-none opacity-40 transition-opacity duration-300" id="dotGridPattern" style="background-image: radial-gradient(#6489C8 0.75px, transparent 0.75px); background-size: 14px 14px;"></div>
+<!-- Subtly creased paper aesthetic edge -->
+<div class="absolute inset-0 shadow-[inset_0_0_24px_rgba(0,0,0,0.02)] pointer-events-none"></div>
+<!-- Native Crisp Vector Hand-drawn Sketch SVG -->
+<div class="relative z-10 w-full h-full flex flex-col justify-between">
+<!-- Header Note Metadata & Doodle Tag -->
+<div class="flex items-center justify-between border-none pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#355c98] text-[20px]" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+<span class="font-headline-sm text-headline-sm tracking-tight text-[#1a1c1b]">核心机制演进</span>
+</div>
+<div class="flex items-center gap-1 text-[#665e42] bg-[#ecdfbc]/40 px-2 py-0.5 rounded-full font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">eco</span>
+<span>草案 V2</span>
+</div>
+</div>
+<!-- Center Diagram: Nodes, Arrows, Prototype Wireframe & Handwritten Scribbles -->
+<div class="flex-1 flex flex-col items-center justify-center my-2 relative">
+<!-- Vector Connectors & Flow Diagram -->
+<svg class="w-full h-full" fill="none" viewbox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
+<!-- Node 1: Quick Capture -->
+<rect fill="#E2F0FF" fill-opacity="0.85" height="52" rx="14" width="108" x="20" y="24"></rect>
+<text fill="#1b4681" font-family="system-ui" font-size="12" font-weight="600" x="32" y="46">✦ 闪念捕获</text>
+<text fill="#434750" font-family="system-ui" font-size="10" x="32" y="63">&lt; 300ms 唤醒</text>
+<!-- Hand-drawn curved arrow Node 1 -> Node 2 -->
+<path d="M 128 50 C 158 50, 160 85, 185 85" stroke="#355c98" stroke-dasharray="4 3" stroke-linecap="round" stroke-width="2.5"></path>
+<polygon fill="#355c98" points="184,80 193,85 184,90"></polygon>
+<!-- Node 2: Local SQLite & CRDT -->
+<rect fill="#eee2bf" fill-opacity="0.7" height="54" rx="14" width="112" x="188" y="60"></rect>
+<text fill="#4e462c" font-family="system-ui" font-size="12" font-weight="600" x="198" y="82">离线毫秒同步</text>
+<text fill="#665e42" font-family="system-ui" font-size="10" x="198" y="99">无锁写入引擎</text>
+<!-- Downward organic stroke -->
+<path d="M 244 114 C 244 140, 210 148, 165 155" stroke="#737781" stroke-linecap="round" stroke-width="2"></path>
+<polygon fill="#737781" points="170,150 160,156 169,161"></polygon>
+<!-- Phone Frame Mockup Doodle (Mobile UX Flow) -->
+<rect fill="#ffffff" height="135" rx="12" stroke="#c3c6d1" stroke-width="2" width="94" x="35" y="128"></rect>
+<!-- Camera pill -->
+<rect fill="#e2e3e1" height="3.5" rx="1.75" width="28" x="68" y="133"></rect>
+<!-- Wireframe note items -->
+<rect fill="#f4f4f2" height="18" rx="4" width="78" x="43" y="145"></rect>
+<rect fill="#d6e7dc" fill-opacity="0.6" height="34" rx="4" width="78" x="43" y="168"></rect>
+<!-- Tiny check items -->
+<circle cx="51" cy="216" fill="#355c98" r="3.5"></circle>
+<line stroke="#434750" stroke-linecap="round" stroke-width="2" x1="59" x2="108" y1="216" y2="216"></line>
+<circle cx="51" cy="230" fill="#737781" r="3.5"></circle>
+<line stroke="#c3c6d1" stroke-linecap="round" stroke-width="2" x1="59" x2="96" y1="230" y2="230"></line>
+<!-- Bottom navigation pill -->
+<rect fill="#1a1c1b" height="3" rx="1.5" width="36" x="64" y="254"></rect>
+<!-- Handwritten Annotation Next to Wireframe -->
+<text fill="#1a1c1b" font-family="system-ui" font-size="11" font-weight="600" x="146" y="180">“极致无压速记”</text>
+<path d="M 148 190 Q 185 192 215 186" stroke="#ba1a1a" stroke-linecap="round" stroke-width="1.8"></path>
+<text fill="#737781" font-family="system-ui" font-size="9" x="148" y="208">单手拇指热区覆盖</text>
+<text fill="#737781" font-family="system-ui" font-size="9" x="148" y="222">手绘与纯文本穿插</text>
+<!-- Cute Coffee Mug Doodle -->
+<path d="M 268 226 L 270 248 C 270 252 284 252 284 248 L 286 226 Z" fill="#eee2bf" stroke="#665e42" stroke-width="1.5"></path>
+<path d="M 285 230 C 291 230 293 242 284 243" fill="none" stroke="#665e42" stroke-width="1.5"></path>
+<path d="M 274 220 C 274 216 278 214 278 210" stroke="#665e42" stroke-linecap="round" stroke-width="1.2"></path>
+<path d="M 279 220 C 279 217 282 215 282 211" stroke="#665e42" stroke-linecap="round" stroke-width="1.2"></path>
+</svg>
+</div>
+<!-- Canvas Signature & Watermark Footer -->
+<div class="flex items-center justify-between pt-2 border-none">
+<div class="flex items-center gap-1.5 text-outline">
+<span class="material-symbols-outlined text-[15px]">gesture</span>
+<span class="font-label-sm text-label-sm font-mono tracking-tight text-on-surface-variant">Calm Notes V2.4 Vector Canvas</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-mono">2024.11.08</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Floating HUD & Tool Dock -->
+<aside class="fixed bottom-0 inset-x-0 z-30 pb-safe px-margin pointer-events-none">
+<div class="flex flex-col items-center gap-3 pb-3 pointer-events-auto">
+<!-- Upper Floating Pill Dock: Presets & Specs -->
+<div class="flex items-center justify-between w-full max-w-sm px-3.5 py-2 rounded-full bg-[#202227]/90 backdrop-blur-xl shadow-xl shadow-black/40 text-white/90">
+<!-- Info Pill -->
+<div class="flex items-center gap-1.5 text-white/60 pr-2">
+<span class="material-symbols-outlined text-[16px] text-primary-fixed-dim">verified</span>
+<span class="font-label-sm text-label-sm font-mono tracking-wide hidden sm:inline">3840×2160</span>
+<span class="font-label-sm text-label-sm font-mono">48KB</span>
+</div>
+<!-- Zoom Presets Segmented Buttons -->
+<div class="flex items-center bg-white/10 rounded-full p-0.5 gap-0.5">
+<button class="px-2.5 py-1 rounded-full text-label-sm font-label-sm hover:text-white text-white/70 active:scale-95 transition-all" id="zoom50" type="button">50%</button>
+<button class="px-3 py-1 rounded-full text-label-sm font-label-sm bg-primary text-on-primary font-medium shadow-sm active:scale-95 transition-all" id="zoomFit" type="button">适应</button>
+<button class="px-2.5 py-1 rounded-full text-label-sm font-label-sm hover:text-white text-white/70 active:scale-95 transition-all" id="zoom100" type="button">100%</button>
+<button class="px-2.5 py-1 rounded-full text-label-sm font-label-sm hover:text-white text-white/70 active:scale-95 transition-all" id="zoom200" type="button">200%</button>
+</div>
+<!-- Quick Action Trigger -->
+<button aria-label="保存到本地" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 flex items-center justify-center text-white transition-all ml-1" id="quickSaveBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+<!-- Action Floating CTA Bar -->
+<div class="grid grid-cols-2 gap-2.5 w-full max-w-sm">
+<button class="h-11 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] backdrop-blur-xl text-white/95 font-label-md text-label-md flex items-center justify-center gap-2 transition-all shadow-lg" type="button">
+<span class="material-symbols-outlined text-[18px] text-white/70">post_add</span>
+<span>引用至其他笔记</span>
+</button>
+<button class="h-11 rounded-2xl bg-primary hover:bg-primary-container active:scale-[0.98] text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/30" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>生成高清水印图</span>
+</button>
+</div>
+<!-- Bottom System Home Indicator Bar -->
+<div class="w-32 h-1 rounded-full bg-white/25 mt-1"></div>
+</div>
+</aside>
+<!-- Interactive Logic for Zoom, Grid Toggle, and Context Menu -->
+<script>
+    (function initLightboxControls() {
+      const wrapper = document.getElementById('sketchCanvasWrapper');
+      const zoomHud = document.getElementById('zoomPercentage');
+      const dotGrid = document.getElementById('dotGridPattern');
+      const gridLabel = document.getElementById('gridLabel');
+      const toggleGridBtn = document.getElementById('toggleGridBtn');
+      const moreBtn = document.getElementById('moreBtn');
+      const contextMenu = document.getElementById('contextMenu');
+
+      let currentScale = 1;
+      let gridEnabled = true;
+
+      function setScale(scale, labelText) {
+        currentScale = scale;
+        wrapper.style.transform = `scale(${scale})`;
+        zoomHud.textContent = `${labelText || Math.round(scale * 100) + '%'} · 双击缩放`;
+        
+        // Update bottom segmented pill styling
+        document.querySelectorAll('#zoom50, #zoomFit, #zoom100, #zoom200').forEach(btn => {
+          btn.className = "px-2.5 py-1 rounded-full text-label-sm font-label-sm hover:text-white text-white/70 active:scale-95 transition-all";
+        });
+
+        if (scale === 0.5) document.getElementById('zoom50').className = "px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary text-on-primary font-medium shadow-sm";
+        if (scale === 1.0) document.getElementById('zoomFit').className = "px-3 py-1 rounded-full text-label-sm font-label-sm bg-primary text-on-primary font-medium shadow-sm";
+        if (scale === 1.25) document.getElementById('zoom100').className = "px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary text-on-primary font-medium shadow-sm";
+        if (scale === 2.0) document.getElementById('zoom200').className = "px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary text-on-primary font-medium shadow-sm";
+      }
+
+      // Zoom presets
+      document.getElementById('zoom50')?.addEventListener('click', () => setScale(0.5, '50%'));
+      document.getElementById('zoomFit')?.addEventListener('click', () => setScale(1.0, '适应屏幕'));
+      document.getElementById('zoom100')?.addEventListener('click', () => setScale(1.25, '100% 原始'));
+      document.getElementById('zoom200')?.addEventListener('click', () => setScale(2.0, '200% 超清'));
+
+      // Double-click toggle zoom
+      wrapper.addEventListener('dblclick', () => {
+        if (currentScale === 1.0) {
+          setScale(1.5, '150%');
+        } else {
+          setScale(1.0, '适应屏幕');
+        }
+      });
+
+      // Grid toggle micro-interaction
+      toggleGridBtn?.addEventListener('click', () => {
+        gridEnabled = !gridEnabled;
+        dotGrid.style.opacity = gridEnabled ? '0.4' : '0';
+        gridLabel.textContent = `点阵网格: ${gridEnabled ? '开' : '关'}`;
+      });
+
+      // Context menu toggle
+      moreBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        contextMenu.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!contextMenu.contains(e.target) && e.target !== moreBtn) {
+          contextMenu.classList.add('hidden');
+        }
+      });
+
+      // Toast feedback on quick save
+      document.getElementById('quickSaveBtn')?.addEventListener('click', () => {
+        const hud = document.getElementById('zoomPercentage');
+        const prevText = hud.textContent;
+        hud.textContent = "✓ 已存入相册";
+        hud.style.color = "#bacac0";
+        setTimeout(() => {
+          hud.textContent = prevText;
+          hud.style.color = "";
+        }, 1800);
+      });
+    })();
+  </script>
+</div></main><aside class="fixed bottom-0 inset-x-0 z-40 bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.03)] pb-safe"><div class="h-14 px-margin flex items-center justify-between"><div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-space-xs"><button aria-label="清单" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">check_box</span></button><button aria-label="无序列表" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">format_list_bulleted</span></button><button aria-label="标题格式" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">title</span></button><button aria-label="添加标签" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">label</span></button><button aria-label="背景颜色" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button"><span class="material-symbols-outlined text-[22px]">palette</span></button></div><div class="flex items-center pl-space-sm shrink-0 font-label-sm text-label-sm text-outline"><span class="tracking-wide">0 字 · 刚才</span></div></div></aside></body></html>
