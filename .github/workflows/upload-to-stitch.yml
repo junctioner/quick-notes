@@ -44,8 +44,8 @@ jobs:
 
       - name: Upload selected materials
         env:
-          STITCH_API_KEY: \${{ secrets.STITCH_API_KEY }}
-          STITCH_PROJECT_ID: \${{ inputs.project_id }}
-          INCLUDE_REFERENCE_DOCS: \${{ inputs.include_reference_docs }}
-          INCLUDE_DESIGN_ASSETS: \${{ inputs.include_design_assets }}
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY }}
+          STITCH_PROJECT_ID: ${{ inputs.project_id }}
+          INCLUDE_REFERENCE_DOCS: ${{ inputs.include_reference_docs }}
+          INCLUDE_DESIGN_ASSETS: ${{ inputs.include_design_assets }}
         run: npm run upload:stitch
