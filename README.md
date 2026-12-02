@@ -33,3 +33,17 @@ Flutter + Dart、Riverpod、GoRouter、Drift/SQLite、SQLite FTS 全文搜索。
 
 ## 当前状态
 产品定位、核心范围与页面信息架构已明确；高保真视觉设计、开发、测试和发布尚待完成。本文档不代表软件已经实现。
+
+
+## Upload design materials to Google Stitch
+
+This repository includes a manual GitHub Actions workflow that uploads the Stitch handoff package for the “随手记 App” project.
+
+1. In repository **Settings → Secrets and variables → Actions**, create a repository secret named `STITCH_API_KEY`.
+2. Open **Actions → Upload Quick Notes materials to Stitch**.
+3. Click **Run workflow**, enter the target Stitch Project ID, and choose whether to upload the five handoff documents and/or the design assets.
+4. Review the run log for each created Stitch screen.
+
+The uploader uses Google's `@google/stitch-sdk` package. PNG/JPG/WEBP/HTML are uploaded through the SDK; Markdown documents are wrapped in a readable HTML document before upload. Re-running the workflow creates new Stitch screens rather than updating existing ones, so avoid running it twice unless duplicate screens are intended.
+
+The API key is stored as a GitHub Actions secret and is never written to this repository.

@@ -1,0 +1,13 @@
+{
+  "name": "quick-notes-stitch-upload",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Upload Quick Notes design materials to Google Stitch using the official Stitch SDK",
+  "scripts": {
+    "upload:stitch": "node scripts/upload-to-stitch.mjs"
+  },
+  "dependencies": {
+    "@google/stitch-sdk": "^0.4.0"
+  }
+}
