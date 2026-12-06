@@ -8,7 +8,7 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 - [x] M2：Room 本地记录
 - [x] M3：位置获取与地址转换
 - [x] M4：Markdown 文件生成与本地 JGit Commit
-- [ ] M5：Gitee 配置与批量 Push
+- [x] M5：Gitee 配置与批量 Push
 - [ ] M6：测试、兼容性验证与发布
 
 ## 工程参数
@@ -41,11 +41,23 @@ gradle :app:assembleDebug
 - 文件先写入同目录临时文件，再执行原子替换；设备文件系统不支持原子移动时降级为普通替换。
 - 本地 Git 仓库位于应用私有目录 files/notes-git/，首次初始化分支为 main。
 - 使用 JGit 执行 Add 和 Commit，每条记录独立提交；Commit message 格式为 Add note: yyyy-MM-dd HH:mm（UTC）。
-- 本地仓库不配置远程地址；M4 不执行网络 Push。
+- 本地仓库在 M4 阶段不配置远程地址；M5 在用户手动 Push 时配置 origin URL（不包含 Token）。
 - Room 保存成功即视为记录成功，Markdown / Git 处理在保存之后执行，不会因导出失败而撤销 Room 记录。
 - DAO 保存 Markdown / Git 状态、Commit SHA 和最近错误；应用启动时自动重试尚未完成的导出。
 - 重试会检查 HEAD 中对应 Markdown 文件是否已经是相同内容，避免因数据库状态更新失败而重复 Commit。
 - Git 操作使用 Mutex 串行化；数据库文件、Token 和应用日志不写入 Git 仓库。
+
+## M5 实施内容
+
+- 配置页面已接入 Gitee HTTPS 仓库地址、Gitee 用户名、访问 Token 和目标分支（默认 main）。
+- Token 使用 Android Keystore 生成的 AES-256-GCM 密钥加密；密钥不离开 Keystore，密文与 IV 保存在应用私有 SharedPreferences。
+- 留空 Token 保存配置时保留之前已保存的 Token；提供清除 Token 操作。
+- 使用 JGit CredentialsProvider 在 Push 时临时提供用户名和 Token；Token 不写入 Git remote URL、Git 配置、Markdown 或日志。
+- Push 前校验 HTTPS Gitee 仓库 URL、用户名和 Git 分支名；只推送配置分支，不使用 Force Push。
+- 远程分支非 fast-forward 或服务端拒绝时停止 Push，保留本地 Commit，不自动 Pull、Reset 或覆盖远程内容。
+- Push 成功后批量更新本次已提交记录的 pushedAt；失败时不更新状态，可再次手动 Push。
+- 配置页面显示待推送数量、Push 状态，并提供手动批量 Push 和清除 Token。
+- Manifest 增加 INTERNET 权限；关闭 Android Auto Backup，避免 Keystore 密钥与加密 Token 密文在备份恢复时分离。
 
 ## M3 实施内容
 
@@ -74,7 +86,9 @@ gradle :app:assembleDebug
 - 列表：读取 Room 记录，按时间倒序显示；点击进入详情。
 - 配置：展示 Gitee 仓库、Token、分支和 Push 操作的 UI 占位，后续接入安全存储和 JGit 远程 Push。
 
-M4 已完成本地 Markdown 与 Git Commit；Gitee 远程配置、Token 安全存储和批量 Push 尚未实现。
+M4 已完成本地 Markdown 与 Git Commit；M5 已接入 Gitee 配置、Token 加密存储和手动批量 Push。
+
+M5 当前尚未在 Android Studio、真实 Gitee 仓库或设备上完成构建和端到端 Push 验证。
 
 ## 架构约定
 
