@@ -25,6 +25,7 @@ import com.junctioner.quicknotes.viewmodel.NotesViewModel
 fun SettingsScreen(viewModel: NotesViewModel) {
     val config by viewModel.giteeConfig.collectAsState()
     val pendingCount by viewModel.unpushedCount.collectAsState()
+    val lastPushedAt by viewModel.lastPushedAt.collectAsState()
     val pushStatus by viewModel.pushStatus.collectAsState()
     val isPushing by viewModel.isPushing.collectAsState()
 
@@ -108,6 +109,12 @@ fun SettingsScreen(viewModel: NotesViewModel) {
         }
 
         Text("本地待推送：$pendingCount 条")
+        val lastPushLabel = lastPushedAt?.let {
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+                .withZone(java.time.ZoneId.systemDefault())
+                .format(java.time.Instant.ofEpochMilli(it))
+        } ?: "暂无成功记录"
+        Text("最近成功 Push：$lastPushLabel")
         Button(
             onClick = { viewModel.pushToGitee() },
             enabled = !isPushing && config.repositoryUrl.isNotBlank() &&
