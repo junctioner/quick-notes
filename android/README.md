@@ -21,7 +21,7 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 - Kotlin / Compose Compiler Plugin：2.5.0
 - JDK：17
 - Compose BOM：2026.09.00
-- JGit：7.8.1.202611041320-r
+- JGit：6.10.0.202406032230-r
 
 ## 打开项目
 
@@ -110,3 +110,11 @@ UI 使用 Jetpack Compose；页面入口通过 Navigation Compose 管理。业�
 ### M6 验证状态
 
 当前开发环境无法提供 Android SDK / Gradle 构建环境，因此尚未在本地实际运行 Gradle 编译或测试。首次 CI 因 Compose 1.13.0 的 compileSdk 37.1 要求而失败；现已将 Compose BOM 调整为 2026.09.00（Compose 1.12.x，最低 compileSdk 37），正在重新运行 CI 验证。Debug APK 仅用于安装验收；正式发布还需配置用户自己的签名密钥并生成签名 Release APK。不要将签名密钥或密码提交到仓库。
+
+
+### Android 10 运行时兼容性修复
+
+- 实机日志确认此前 JGit 7.8.1 在 Android 10 上调用 `InputStream.readNBytes(int)` 时抛出 `NoSuchMethodError`，发生在本地 Git 仓库打开阶段；这不是定位权限故障。
+- 将 JGit 降级到 6.10.0（Java 8 运行时基线），避免依赖 Android 10 尚未提供的 Java 运行时方法。
+- 导出服务对 `LinkageError` 降级为 Git 导出失败状态，Room 笔记仍保留；启动重试不再因该类链接错误直接杀死进程。Gitee Push 同样将链接错误转为界面状态。
+- 需重新构建并在 Android 10 真机验证首次保存、应用重启、已有待导出记录恢复及 Gitee Push；CI 通过不能替代该设备验收。
