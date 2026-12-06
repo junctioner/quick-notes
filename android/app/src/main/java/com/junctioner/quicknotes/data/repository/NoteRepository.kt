@@ -84,8 +84,7 @@ class NoteRepository(
             longitude = location?.longitude,
             address = location?.address
         )
-        noteDao.insert(note)
-        noteDao.assignDraftFragmentsToGroup(draftKey, note.id)
+        noteDao.insertNoteAndAssignDraftFragments(note, draftKey)
         return note
     }
 
