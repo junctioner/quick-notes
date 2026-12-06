@@ -15,6 +15,13 @@ data class NoteExportResult(
 class NoteExportService(context: Context) {
     private val localGit = LocalNoteGitRepository(context)
 
+    suspend fun pushToGitee(
+        repositoryUrl: String,
+        username: String,
+        token: String,
+        branch: String
+    ): GiteePushResult = localGit.pushToGitee(repositoryUrl, username, token, branch)
+
     suspend fun export(note: NoteEntity): NoteExportResult {
         val markdown = NoteMarkdownWriter.render(note)
         return try {
