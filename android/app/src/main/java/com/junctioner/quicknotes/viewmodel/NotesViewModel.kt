@@ -25,9 +25,10 @@ import kotlinx.coroutines.withContext
 class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private val fragmentLocationJobs = mutableMapOf<String, Job>()
     private val pendingFragmentContent = mutableMapOf<String, String>()
-    private val repository = NoteRepository(
-        QuickNotesDatabase.getInstance(application).noteDao()
-    )
+    private val _isArchiving = MutableStateFlow(false)
+    val isArchiving = _isArchiving
+    private val database = QuickNotesDatabase.getInstance(application)
+    private val repository = NoteRepository(database)
     private val locationCapture = LocationCapture(application)
     private val exportService = NoteExportService(application)
     private val giteeSettingsStore = GiteeSettingsStore(application)
@@ -76,16 +77,29 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         repository.observeFragmentsByGroup(groupId)
 
     fun addFragment(initialContent: String = "", onError: (String) -> Unit = {}) {
+        if (_isArchiving.value) return
         viewModelScope.launch {
             try {
-                val location = locationCapture.capture()
-                withContext(Dispatchers.IO) {
+                if (_isArchiving.value) return@launch
+                // Persist the new block immediately; reverse geocoding must not delay editing.
+                val fragment = withContext(Dispatchers.IO) {
                     repository.addFragment(
                         draftKey = ACTIVE_DRAFT_KEY,
                         content = initialContent,
                         createdAt = System.currentTimeMillis(),
-                        location = location
+                        location = null
                     )
+                }
+                val location = locationCapture.capture()
+                if (location != null && !_isArchiving.value) {
+                    withContext(Dispatchers.IO) {
+                        repository.updateFragment(
+                            id = fragment.id,
+                            content = fragment.content,
+                            updatedAt = fragment.createdAt,
+                            location = location
+                        )
+                    }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -100,6 +114,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         content: String,
         onError: (String) -> Unit = {}
     ) {
+        if (_isArchiving.value) return
         pendingFragmentContent[id] = content
         fragmentLocationJobs[id]?.cancel()
         fragmentLocationJobs[id] = viewModelScope.launch {
@@ -135,7 +150,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteDraftFragment(id: String, onError: (String) -> Unit = {}) {
+        if (_isArchiving.value) return
+        fragmentLocationJobs.remove(id)?.cancel()
+        pendingFragmentContent.remove(id)
         viewModelScope.launch(Dispatchers.IO) {
+            if (_isArchiving.value) return@launch
             try {
                 repository.deleteDraftFragment(id)
             } catch (cancelled: CancellationException) {
@@ -147,12 +166,16 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun reorderDraftFragments(idsInOrder: List<String>) {
+        if (_isArchiving.value) return
         viewModelScope.launch(Dispatchers.IO) {
+            if (_isArchiving.value) return@launch
             repository.reorderDraftFragments(idsInOrder)
         }
     }
 
     fun saveDraftAsGroup(onSaved: () -> Unit, onError: (String) -> Unit) {
+        if (_isArchiving.value) return
+        _isArchiving.value = true
         viewModelScope.launch {
             try {
                 // Flush the latest text values synchronously before archiving. This closes
@@ -184,7 +207,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                onError(error.message ?: "保存便签组失败")
+                onError(error.message ?: "归档失败，草稿已保留，请重试")
+            } finally {
+                _isArchiving.value = false
             }
         }
     }
