@@ -73,7 +73,7 @@ fun RecordScreen(
                 .fillMaxWidth()
                 .weight(1f),
             placeholder = { Text("记录此刻……") },
-            supportingText = { Text("想到什么，马上记下来") },
+            supportingText = { Text("保存时尝试记录位置；拒绝授权也可以保存") },
             minLines = 5
         )
 
