@@ -141,6 +141,11 @@ fun RecordScreen(
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f)
                     )
+                    Text(
+                        text = "归档",
+                        color = if (fragments.any { it.content.isNotBlank() }) NoteBlue else NoteMuted,
+                        fontSize = 13.sp
+                    )
                     IconButton(
                         onClick = {
                             if (!isSaving && fragments.any { it.content.isNotBlank() }) {
@@ -161,7 +166,7 @@ fun RecordScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Save,
-                            contentDescription = "保存便签组",
+                            contentDescription = "归档",
                             tint = if (fragments.any { it.content.isNotBlank() }) NoteBlue else NoteMuted,
                             modifier = Modifier.size(23.dp)
                         )
