@@ -10,7 +10,7 @@
 | 语言 | Kotlin |
 | UI | Jetpack Compose + Material 3 |
 | 最低系统 | Android 8.0，API 26 |
-| 编译 / Target SDK | 当前工程基线为 API 35，后续按 Android 工具链要求升级 |
+| 编译 / Target SDK | API 37 |
 | JDK | 17 |
 | 架构 | MVVM + Repository + UseCase |
 | 数据库 | Room / SQLite |
@@ -144,7 +144,7 @@ V0 需要：
 ## 10. 开发里程碑
 
 - M1：Android 工程骨架、Compose 主题、导航和三个页面。
-- M2：Room、保存、读取、列表和详情。
+- [x] M2：Room、保存、读取、列表和详情。
 - M3：定位权限、LocationManager、超时和 Geocoder。
 - M4：Markdown、JGit 初始化、每条记录 Commit 和失败恢复。
 - M5：Token 安全存储、Gitee 配置、首次 Push 和批量 Push。
@@ -152,6 +152,12 @@ V0 需要：
 
 每个里程碑都必须能够独立编译，并完成对应验收。
 
-## 11. M1 当前实现边界
+## 11. M2 当前实现状态
 
-M1 只交付可导入 Android Studio 的 Kotlin + Compose 工程骨架、Gradle 配置、主题、导航和三个页面。保存按钮、列表数据和 Gitee 配置目前是 UI 占位，不代表持久化、定位、Git 或 Push 已实现。
+M2 已实现 Room 数据库、NoteEntity、DAO、Repository、ViewModel、记录保存、时间倒序列表和记录详情。标题按首个非空行生成，去除常见 Markdown 标记后最多 30 个字符。保存时间使用 UTC Unix 毫秒；当前不采集位置，位置字段保持为空，等待 M3。数据库是本阶段唯一持久化来源，Markdown 与 Git 状态字段仅作为后续阶段预留。
+
+M2 尚未完成 Android Studio / Gradle 实际构建验证；合并前需执行 Gradle Sync 与 `:app:assembleDebug`。
+
+## 12. M1 当前实现边界
+
+M1 交付 Kotlin + Compose 工程骨架、Gradle 配置、主题、导航和三个基础页面。M2 已将保存和列表接入 Room；定位、Markdown、Git 和 Push 仍未实现。
