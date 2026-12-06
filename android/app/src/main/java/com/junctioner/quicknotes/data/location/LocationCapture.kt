@@ -61,6 +61,8 @@ class LocationCapture(private val context: Context) {
             suspendCancellableCoroutine { continuation ->
                 val listener = object : LocationListener {
                     override fun onLocationChanged(location: Location) {
+                        // This is a one-shot request: unregister immediately after the first fix.
+                        runCatching { manager.removeUpdates(this) }
                         if (continuation.isActive) {
                             continuation.resume(location)
                         }
@@ -82,14 +84,13 @@ class LocationCapture(private val context: Context) {
                         )
                     }
                 } catch (error: SecurityException) {
+                    runCatching { manager.removeUpdates(listener) }
                     if (continuation.isActive) continuation.resume(null)
                 } catch (error: IllegalArgumentException) {
+                    runCatching { manager.removeUpdates(listener) }
                     if (continuation.isActive) continuation.resume(null)
                 }
             }
-        }.also {
-            // A timeout or successful fix must always unregister the listener.
-            // Cancellation also removes it through invokeOnCancellation.
         }
     }
 
