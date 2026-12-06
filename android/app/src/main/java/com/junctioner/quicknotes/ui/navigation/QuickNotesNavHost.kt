@@ -56,7 +56,7 @@ fun QuickNotesNavHost(
             NoteDetailScreen(noteId = noteId, viewModel = viewModel)
         }
         composable(NoteDestination.Settings.route) {
-            SettingsScreen()
+            SettingsScreen(viewModel = viewModel)
         }
     }
 }
