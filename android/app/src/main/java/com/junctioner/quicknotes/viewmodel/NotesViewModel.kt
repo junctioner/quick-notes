@@ -65,8 +65,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 require(repositoryUrl.startsWith("https://gitee.com/", ignoreCase = true)) {
                     "请输入 Gitee HTTPS 仓库地址"
                 }
-                require(username.isNotBlank()) { "请填写 Gitee 用户名"
-                }
+                require(username.isNotBlank()) { "请填写 Gitee 用户名" }
                 require(org.eclipse.jgit.lib.Repository.isValidRefName(
                     "refs/heads/${branch.ifBlank { "main" }}"
                 )) { "目标分支名称无效" }
