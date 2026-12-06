@@ -57,7 +57,7 @@
 - data/location/：Android LocationManager 和 Geocoder。
 - data/markdown/：Markdown 文件生成。
 - data/git/：JGit 本地仓库、Commit 和 Push。
-- data/settings/：DataStore 与 Token 安全存储。
+- data/settings/：SharedPreferences 配置存储与 Android Keystore Token 加密。
 - di/：依赖组装。
 
 Composable 不直接执行数据库、定位或 Git 操作。
@@ -133,11 +133,11 @@ Commit 时间格式按 UTC 生成。不得将 Room 数据库、Token、日志或
 
 ## 8. Gitee 配置与同步
 
-- 用户提供 Gitee 仓库 HTTPS URL、Token 和目标分支。
+- 用户提供 Gitee 仓库 HTTPS URL、Gitee 用户名、Token 和目标分支（默认 main）。
 - Token 使用 Android Keystore 管理的密钥加密后保存；不写入普通配置表、Markdown、Git remote URL 或日志。
 - 首次 Push 面向空仓库：创建本地 main 分支和记录 Commit 后，将 main 推送到 origin/main。
 - 后续 Push 只推送已经 Commit 的数据。
-- Push 成功后更新相关记录的 pushedAt。
+- Push 成功后，仅对目标分支 HEAD 文件树中实际包含的记录更新 pushedAt；不同本地分支中的记录不会被误标为已同步。
 - 网络失败保留本地 Commit，可重试。
 - 发现远程存在本地未知提交或分支分歧时停止 Push，提示用户处理。
 - 禁止 Force Push、自动 Reset 和静默覆盖远程内容。
