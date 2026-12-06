@@ -60,6 +60,26 @@ class NoteRepository(
         )
     }
 
+    suspend fun updateFragmentCreatedLocation(
+        id: String,
+        location: LocationSnapshot
+    ) = noteDao.updateFragmentCreatedLocation(
+        id = id,
+        latitude = location.latitude,
+        longitude = location.longitude,
+        address = location.address
+    )
+
+    suspend fun updateFragmentUpdatedLocation(
+        id: String,
+        location: LocationSnapshot
+    ) = noteDao.updateFragmentUpdatedLocation(
+        id = id,
+        latitude = location.latitude,
+        longitude = location.longitude,
+        address = location.address
+    )
+
     suspend fun deleteDraftFragment(id: String) = noteDao.deleteDraftFragment(id)
 
     suspend fun reorderDraftFragments(idsInOrder: List<String>) {
