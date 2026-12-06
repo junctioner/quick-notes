@@ -26,6 +26,9 @@ interface NoteDao {
     @Query("UPDATE notes SET pushedAt = :pushedAt WHERE id IN (:ids) AND gitStatus = 'COMMITTED'")
     suspend fun markPushed(ids: List<String>, pushedAt: Long)
 
+    @Query("SELECT MAX(pushedAt) FROM notes WHERE pushedAt IS NOT NULL")
+    fun observeLastPushedAt(): Flow<Long?>
+
     @Query("SELECT COUNT(*) FROM notes")
     fun observeCount(): Flow<Int>
 
