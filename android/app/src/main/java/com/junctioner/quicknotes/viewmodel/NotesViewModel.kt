@@ -20,10 +20,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.withContext
 
 class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private val fragmentLocationJobs = mutableMapOf<String, Job>()
+    private val fragmentCreationJobs = mutableSetOf<Job>()
     private val pendingFragmentContent = mutableMapOf<String, String>()
     private val _isArchiving = MutableStateFlow(false)
     val isArchiving = _isArchiving
@@ -78,10 +80,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addFragment(initialContent: String = "", onError: (String) -> Unit = {}) {
         if (_isArchiving.value) return
-        viewModelScope.launch {
+        val creationJob = viewModelScope.launch {
             try {
                 if (_isArchiving.value) return@launch
-                // Persist the new block immediately; reverse geocoding must not delay editing.
+                // Persist creation before starting optional location work. Archive waits for
+                // this short operation, but never waits for reverse geocoding.
                 val fragment = withContext(Dispatchers.IO) {
                     repository.addFragment(
                         draftKey = ACTIVE_DRAFT_KEY,
@@ -90,19 +93,35 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                         location = null
                     )
                 }
-                val location = locationCapture.capture()
-                if (location != null && !_isArchiving.value) {
-                    withContext(Dispatchers.IO) {
-                        // Location enrichment must never write the initial text back over edits.
-                        repository.updateFragmentCreatedLocation(fragment.id, location)
+                if (_isArchiving.value) return@launch
+                lateinit var locationJob: Job
+                locationJob = viewModelScope.launch {
+                    try {
+                        val location = locationCapture.capture()
+                        if (location != null && !_isArchiving.value) {
+                            withContext(Dispatchers.IO) {
+                                repository.updateFragmentCreatedLocation(fragment.id, location)
+                            }
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        onError(error.message ?: "记录创建地点失败")
+                    } finally {
+                        if (fragmentLocationJobs[fragment.id] === locationJob) {
+                            fragmentLocationJobs.remove(fragment.id)
+                        }
                     }
                 }
+                fragmentLocationJobs[fragment.id] = locationJob
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 onError(error.message ?: "添加内容块失败")
             }
         }
+        fragmentCreationJobs.add(creationJob)
+        creationJob.invokeOnCompletion { fragmentCreationJobs.remove(creationJob) }
     }
 
     fun updateFragment(
@@ -113,7 +132,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         if (_isArchiving.value) return
         pendingFragmentContent[id] = content
         fragmentLocationJobs[id]?.cancel()
-        fragmentLocationJobs[id] = viewModelScope.launch {
+        lateinit var updateJob: Job
+        updateJob = viewModelScope.launch {
             try {
                 val updatedAt = System.currentTimeMillis()
                 // Persist text immediately; location lookup runs only after typing pauses.
@@ -127,9 +147,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 delay(900)
                 val location = locationCapture.capture()
-                if (location != null) {
+                if (location != null && !updateJob.isCancelled) {
                     withContext(Dispatchers.IO) {
-                        // Persist location independently so a delayed task cannot overwrite newer text.
+                        // Location has its own columns and can never replace newer text.
                         repository.updateFragmentUpdatedLocation(id, location)
                     }
                 }
@@ -137,8 +157,13 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 throw cancelled
             } catch (error: Exception) {
                 onError(error.message ?: "内容自动保存失败")
+            } finally {
+                if (fragmentLocationJobs[id] === updateJob) {
+                    fragmentLocationJobs.remove(id)
+                }
             }
         }
+        fragmentLocationJobs[id] = updateJob
     }
 
     fun deleteDraftFragment(id: String, onError: (String) -> Unit = {}) {
@@ -172,6 +197,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 // Flush the latest text values synchronously before archiving. This closes
                 // the race where the user taps Archive before an autosave coroutine finishes.
+                // Finish any in-flight INSERT before taking the archive snapshot. This
+                // prevents a just-added block from landing in the next draft after archive.
+                fragmentCreationJobs.toList().joinAll()
                 fragmentLocationJobs.values.forEach { it.cancel() }
                 fragmentLocationJobs.clear()
                 val latestContent = pendingFragmentContent.toMap()
