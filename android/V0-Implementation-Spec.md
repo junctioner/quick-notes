@@ -157,7 +157,7 @@ V0 需要：
 - [x] M2：Room、保存、读取、列表和详情。
 - [x] M3：定位权限、LocationManager、超时和 Geocoder。
 - [x] M4：Markdown、JGit 初始化、每条记录 Commit 和失败恢复。
-- M5：Token 安全存储、Gitee 配置、首次 Push 和批量 Push。
+- [x] M5：Token 安全存储、Gitee 配置、首次 Push 和批量 Push。
 - M6：异常测试、API 26 兼容性验证、APK 构建和发布。
 
 每个里程碑都必须能够独立编译，并完成对应验收。
@@ -183,3 +183,12 @@ M1 交付 Kotlin + Compose 工程骨架、Gradle 配置、主题、导航和三�
 M4 新增 NoteMarkdownWriter、LocalNoteGitRepository 和 NoteExportService。Room 保存后，后台生成 Markdown 并写入应用私有目录的本地 Git 仓库；本地仓库首次初始化为 main 分支，每条记录单独 Add / Commit。DAO 维护 Markdown / Git 状态、Commit SHA 和错误信息。应用启动时查询尚未完成的记录并重试。通过检查 HEAD 中同路径文件的内容实现提交幂等性，避免 Room 状态更新失败后再次生成重复提交。
 
 M4 不配置 Git remote、不申请网络权限、不执行 Push。JGit 依赖版本为 7.8.1.202611041320-r。本阶段代码尚未在 Android Studio / Android 设备上完成 Gradle 构建和运行验证。
+
+
+## 15. M5 当前实现状态
+
+M5 已实现 Gitee 配置页面，支持 HTTPS 仓库地址、Gitee 用户名、Token 和目标分支（默认 main）。Token 由 Android Keystore 中的 AES-256-GCM 密钥加密，密文和 IV 保存在应用私有 SharedPreferences；Token 不会写入 Git remote URL、Git 配置或 Markdown。配置页支持留空保留已有 Token，以及主动清除 Token。
+
+手动 Push 使用 JGit CredentialsProvider 临时提供用户名和 Token，仅推送指定本地分支到同名远程分支。远程更新不是 fast-forward 或被服务器拒绝时停止操作，不使用 Force Push，不自动 Pull / Reset。成功后更新待推送记录的 pushedAt；失败时保留本地 Commit 和待推送状态。Manifest 增加 INTERNET 权限，并关闭 Auto Backup，避免 Keystore 密钥与加密 Token 数据在备份恢复时失配。
+
+M5 代码尚未在 Android Studio 完成 Gradle 构建，也未连接真实 Gitee 仓库完成端到端验证。首次 Push 预期目标为用户创建的空 Gitee 仓库；若远程分支已有本地未知提交，将按非 fast-forward 规则拒绝 Push。
