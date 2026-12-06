@@ -34,6 +34,7 @@ class NoteRepository(
     }
 
     val unpushedCount: Flow<Int> = noteDao.observeUnpushedCount()
+    val lastPushedAt: Flow<Long?> = noteDao.observeLastPushedAt()
 
     suspend fun getUnpushedCommittedNotes(): List<NoteEntity> =
         noteDao.getUnpushedCommittedNotes()
