@@ -11,11 +11,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class NoteDatabaseIntegrationTest {
@@ -52,7 +50,7 @@ class NoteDatabaseIntegrationTest {
         assertEquals(listOf("第一块", "第二块"), grouped.map { it.content })
         assertEquals(listOf(0, 2), grouped.map { it.sortOrder })
         assertEquals(emptyList<com.junctioner.quicknotes.data.database.NoteFragmentEntity>(), remainingDraft)
-        assertNull(grouped.first().groupId?.takeIf { it != note.id })
+        assertEquals(listOf(note.id, note.id), grouped.map { it.groupId })
         assertEquals(note.content, grouped.joinToString("\n\n") { it.content })
     }
 
