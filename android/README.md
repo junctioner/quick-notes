@@ -55,7 +55,7 @@ gradle :app:assembleDebug
 - 使用 JGit CredentialsProvider 在 Push 时临时提供用户名和 Token；Token 不写入 Git remote URL、Git 配置、Markdown 或日志。
 - Push 前校验 HTTPS Gitee 仓库 URL、用户名和 Git 分支名；只推送配置分支，不使用 Force Push。
 - 远程分支非 fast-forward 或服务端拒绝时停止 Push，保留本地 Commit，不自动 Pull、Reset 或覆盖远程内容。
-- Push 成功后批量更新本次已提交记录的 pushedAt；失败时不更新状态，可再次手动 Push。
+- Push 成功后，仅将目标分支当前文件树中确实包含的待推送记录更新 pushedAt；失败时不更新状态，可再次手动 Push。
 - 配置页面显示待推送数量、Push 状态，并提供手动批量 Push 和清除 Token。
 - Manifest 增加 INTERNET 权限；关闭 Android Auto Backup，避免 Keystore 密钥与加密 Token 密文在备份恢复时分离。
 
@@ -84,7 +84,7 @@ gradle :app:assembleDebug
 
 - 记录：启动默认页面，提供多行输入区域和保存入口。Room 保存成功后立即反馈，之后在后台生成 Markdown 并执行本地 Commit。
 - 列表：读取 Room 记录，按时间倒序显示；点击进入详情。
-- 配置：展示 Gitee 仓库、Token、分支和 Push 操作的 UI 占位，后续接入安全存储和 JGit 远程 Push。
+- 配置：管理 Gitee HTTPS 仓库、用户名、Token 和目标分支；查看待推送数量与结果，手动批量 Push。
 
 M4 已完成本地 Markdown 与 Git Commit；M5 已接入 Gitee 配置、Token 加密存储和手动批量 Push。
 
