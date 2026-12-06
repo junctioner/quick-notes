@@ -74,7 +74,7 @@ jobs:
         working-directory: android
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
 
-      - name: Assemble signed debug APK
+      - name: Run database instrumentation tests\n        uses: reactivecircus/android-emulator-runner@v2\n        with:\n          api-level: 35\n          arch: x86_64\n          disable-animations: true\n          working-directory: android\n          script: gradle :app:connectedDebugAndroidTest --no-daemon --stacktrace\n\n      - name: Assemble signed debug APK
         if: ${{ env.SIGNING_KEYSTORE_BASE64 != '' && env.SIGNING_KEYSTORE_PASSWORD != '' && env.SIGNING_KEY_ALIAS != '' && env.SIGNING_KEY_PASSWORD != '' }}
         working-directory: android
         run: gradle :app:assembleDebug --no-daemon --stacktrace
