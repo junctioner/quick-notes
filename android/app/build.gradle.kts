@@ -48,5 +48,7 @@ dependencies {
     implementation(libs.jgit)
     ksp(libs.androidx.room.compiler)
 
+    testImplementation(libs.junit)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
