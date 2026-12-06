@@ -12,9 +12,11 @@ private val LightColors = lightColorScheme(
     onPrimary = Color.White,
     secondary = BlueSecondary,
     tertiary = BlueTertiary,
-    background = Color(0xFFF4F7FF),
+    background = Color(0xFFF8F9FB),
     surface = Color.White,
-    onSurface = Color(0xFF19365F)
+    onSurface = Color(0xFF303943),
+    onSurfaceVariant = Color(0xFF89939E),
+    outline = Color(0xFFE5E9EE)
 )
 
 private val DarkColors = darkColorScheme(
