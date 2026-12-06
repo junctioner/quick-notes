@@ -19,8 +19,11 @@ class NoteExportService(context: Context) {
         repositoryUrl: String,
         username: String,
         token: String,
-        branch: String
-    ): GiteePushResult = localGit.pushToGitee(repositoryUrl, username, token, branch)
+        branch: String,
+        pendingNotes: List<NoteEntity>
+    ): GiteePushResult = localGit.pushToGitee(
+        repositoryUrl, username, token, branch, pendingNotes
+    )
 
     suspend fun export(note: NoteEntity): NoteExportResult {
         val markdown = NoteMarkdownWriter.render(note)
