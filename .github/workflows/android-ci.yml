@@ -12,6 +12,11 @@ on:
       - ".github/workflows/android-ci.yml"
   workflow_dispatch:
 
+# Cancel outdated runs for the same branch to avoid wasting runner time.
+concurrency:
+  group: android-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -75,6 +80,7 @@ jobs:
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Run database instrumentation tests
+        if: ${{ github.event_name != 'push' }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
