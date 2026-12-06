@@ -17,6 +17,15 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id LIMIT 1")
     fun observeById(id: String): Flow<NoteEntity?>
 
+    @Query("SELECT COUNT(*) FROM notes WHERE gitStatus = 'COMMITTED' AND pushedAt IS NULL")
+    fun observeUnpushedCount(): Flow<Int>
+
+    @Query("SELECT * FROM notes WHERE gitStatus = 'COMMITTED' AND pushedAt IS NULL ORDER BY createdAt ASC")
+    suspend fun getUnpushedCommittedNotes(): List<NoteEntity>
+
+    @Query("UPDATE notes SET pushedAt = :pushedAt WHERE id IN (:ids) AND gitStatus = 'COMMITTED'")
+    suspend fun markPushed(ids: List<String>, pushedAt: Long)
+
     @Query("SELECT COUNT(*) FROM notes")
     fun observeCount(): Flow<Int>
 
