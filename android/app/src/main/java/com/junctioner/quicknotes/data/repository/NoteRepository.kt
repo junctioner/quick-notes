@@ -1,6 +1,7 @@
 package com.junctioner.quicknotes.data.repository
 
-import com.junctioner.quicknotes.data.database.NoteDao
+import androidx.room.withTransaction
+import com.junctioner.quicknotes.data.database.QuickNotesDatabase
 import com.junctioner.quicknotes.data.database.NoteEntity
 import com.junctioner.quicknotes.data.database.NoteFragmentEntity
 import com.junctioner.quicknotes.data.location.LocationSnapshot
@@ -8,8 +9,10 @@ import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
 class NoteRepository(
-    private val noteDao: NoteDao
+    private val database: QuickNotesDatabase
 ) {
+    private val noteDao = database.noteDao()
+
     val notes: Flow<List<NoteEntity>> = noteDao.observeAll()
 
     fun observeNote(id: String): Flow<NoteEntity?> = noteDao.observeById(id)
@@ -70,22 +73,27 @@ class NoteRepository(
         createdAt: Long,
         location: LocationSnapshot?
     ): NoteEntity {
-        val fragments = noteDao.getDraftFragments(draftKey)
-            .filter { it.content.isNotBlank() }
-        require(fragments.isNotEmpty()) { "请先添加内容" }
+        return database.withTransaction {
+            // Read, compose, insert and assign in one transaction so the group summary
+            // and its fragments always represent exactly the same database snapshot.
+            val fragments = noteDao.getDraftFragments(draftKey)
+                .filter { it.content.isNotBlank() }
+            require(fragments.isNotEmpty()) { "请先添加内容" }
 
-        val content = fragments.joinToString("\n\n") { it.content.trim() }
-        val note = NoteEntity(
-            id = UUID.randomUUID().toString(),
-            content = content,
-            title = NoteTitleGenerator.create(content),
-            createdAt = createdAt,
-            latitude = location?.latitude,
-            longitude = location?.longitude,
-            address = location?.address
-        )
-        noteDao.insertNoteAndAssignDraftFragments(note, draftKey)
-        return note
+            val content = fragments.joinToString("\n\n") { it.content.trim() }
+            val note = NoteEntity(
+                id = UUID.randomUUID().toString(),
+                content = content,
+                title = NoteTitleGenerator.create(content),
+                createdAt = createdAt,
+                latitude = location?.latitude,
+                longitude = location?.longitude,
+                address = location?.address
+            )
+            noteDao.insert(note)
+            noteDao.assignDraftFragmentsToGroup(draftKey, note.id)
+            note
+        }
     }
 
     suspend fun getFragmentsByGroup(groupId: String): List<NoteFragmentEntity> =
