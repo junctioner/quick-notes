@@ -74,7 +74,7 @@ interface NoteDao {
         assignDraftFragmentsToGroup(draftKey, note.id)
     }
 
-    @Query("UPDATE note_fragments SET sortOrder = :sortOrder WHERE id = :id")
+    @Query("UPDATE note_fragments SET sortOrder = :sortOrder WHERE id = :id AND groupId IS NULL")
     suspend fun updateFragmentOrder(id: String, sortOrder: Int)
 
     @Query("SELECT COALESCE(MAX(sortOrder), -1) + 1 FROM note_fragments WHERE draftKey = :draftKey AND groupId IS NULL")
