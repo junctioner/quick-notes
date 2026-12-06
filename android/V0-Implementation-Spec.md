@@ -182,7 +182,7 @@ M1 交付 Kotlin + Compose 工程骨架、Gradle 配置、主题、导航和三�
 
 M4 新增 NoteMarkdownWriter、LocalNoteGitRepository 和 NoteExportService。Room 保存后，后台生成 Markdown 并写入应用私有目录的本地 Git 仓库；本地仓库首次初始化为 main 分支，每条记录单独 Add / Commit。DAO 维护 Markdown / Git 状态、Commit SHA 和错误信息。应用启动时查询尚未完成的记录并重试。通过检查 HEAD 中同路径文件的内容实现提交幂等性，避免 Room 状态更新失败后再次生成重复提交。
 
-M4 不配置 Git remote、不申请网络权限、不执行 Push。JGit 依赖版本为 7.8.1.202611041320-r。本阶段代码尚未在 Android Studio / Android 设备上完成 Gradle 构建和运行验证。
+M4 不配置 Git remote、不申请网络权限、不执行 Push。JGit 依赖版本为 6.10.0.202406032230-r。本阶段代码尚未在 Android Studio / Android 设备上完成 Gradle 构建和运行验证。
 
 
 ## 15. M5 当前实现状态
@@ -205,3 +205,11 @@ M6 已补充以下代码与工程配置：
 5. API 26 兼容性已进行源码级检查；仍需在 API 26 模拟器或实体设备完成安装、定位权限和本地 Git 实测。
 
 **尚未完成的验收：**当前执行环境没有 Android SDK 和 Gradle，未能实际执行 Gradle Sync、单元测试或 APK 构建。首次 CI 暴露 Compose 1.13.0 要求 compileSdk 37.1、而工程使用 API 37.0 的版本不匹配；已将 Compose BOM 降至 2026.09.00（Compose 1.12.x，要求 compileSdk 37），并重新触发 CI 验证。Debug APK 不是正式签名发布包；正式 Release 需要用户自行配置签名密钥，且密钥不得提交到 Git。
+
+
+### Android 10 运行时兼容性修复
+
+- 实机日志确认此前 JGit 7.8.1 在 Android 10 上调用 `InputStream.readNBytes(int)` 时抛出 `NoSuchMethodError`，发生在本地 Git 仓库打开阶段；这不是定位权限故障。
+- 将 JGit 降级到 6.10.0（Java 8 运行时基线），避免依赖 Android 10 尚未提供的 Java 运行时方法。
+- 导出服务对 `LinkageError` 降级为 Git 导出失败状态，Room 笔记仍保留；启动重试不再因该类链接错误直接杀死进程。Gitee Push 同样将链接错误转为界面状态。
+- 需重新构建并在 Android 10 真机验证首次保存、应用重启、已有待导出记录恢复及 Gitee Push；CI 通过不能替代该设备验收。
