@@ -58,35 +58,35 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         repositoryUrl: String,
         username: String,
         branch: String,
-        token: String,
-        onComplete: (String) -> Unit
+        token: String
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 require(repositoryUrl.startsWith("https://gitee.com/", ignoreCase = true)) {
                     "请输入 Gitee HTTPS 仓库地址"
                 }
-                require(username.isNotBlank()) { "请填写 Gitee 用户名" }
+                require(username.isNotBlank()) { "请填写 Gitee 用户名"
+                }
                 require(org.eclipse.jgit.lib.Repository.isValidRefName(
                     "refs/heads/${branch.ifBlank { "main" }}"
                 )) { "目标分支名称无效" }
                 giteeSettingsStore.saveConfig(repositoryUrl, username, branch, token)
                 _giteeConfig.value = giteeSettingsStore.loadConfig()
-                onComplete("配置已安全保存")
+                _pushStatus.value = "Gitee 配置已安全保存"
             } catch (error: Exception) {
-                onComplete(error.message ?: "配置保存失败")
+                _pushStatus.value = error.message ?: "配置保存失败"
             }
         }
     }
 
-    fun clearGiteeToken(onComplete: (String) -> Unit) {
+    fun clearGiteeToken() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 giteeSettingsStore.clearToken()
                 _giteeConfig.value = giteeSettingsStore.loadConfig()
-                onComplete("Token 已清除")
+                _pushStatus.value = "Token 已清除"
             } catch (error: Exception) {
-                onComplete(error.message ?: "清除 Token 失败")
+                _pushStatus.value = error.message ?: "清除 Token 失败"
             }
         }
     }
