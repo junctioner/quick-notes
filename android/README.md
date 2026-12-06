@@ -15,17 +15,18 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 
 - Application ID / Namespace：`com.junctioner.quicknotes`
 - Minimum SDK：26
-- Compile / Target SDK：35
-- Kotlin：2.0.21
-- Android Gradle Plugin：8.7.3
-- Gradle：8.9
+- Compile / Target SDK：37
+- Android Gradle Plugin：9.4.0
+- Gradle：9.6.0
+- Kotlin / Compose Compiler Plugin：2.5.0
 - JDK：17
+- Compose BOM：2026.11.01
 
 ## 打开项目
 
-使用 Android Studio 打开本目录（`android/`），确保安装 Android SDK Platform 35 和 JDK 17，然后执行 Gradle Sync。
+使用 Android Studio 打开本目录（`android/`），安装 Android SDK Platform 37 并使用 JDK 17，然后执行 Gradle Sync。
 
-如果通过命令行构建，需要本机安装 Gradle 8.9：
+命令行构建需要本机安装 Gradle 9.6.0：
 
 ```bash
 gradle :app:assembleDebug
