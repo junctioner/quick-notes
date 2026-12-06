@@ -20,7 +20,7 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 - Gradle：9.6.0
 - Kotlin / Compose Compiler Plugin：2.5.0
 - JDK：17
-- Compose BOM：2026.11.01
+- Compose BOM：2026.09.00
 - JGit：7.8.1.202611041320-r
 
 ## 打开项目
@@ -104,9 +104,9 @@ UI 使用 Jetpack Compose；页面入口通过 Navigation Compose 管理。业�
 - 修复定位捕获在协程取消时将 CancellationException 当作普通定位失败吞掉的问题；现在会正确向上抛出取消信号。
 - 将标题生成规则提取为独立的 NoteTitleGenerator，保存流程和测试共用同一实现。
 - 新增 JVM 单元测试，覆盖标题提取、Markdown 标记清理、标题截断、空白内容、UTC 文件目录、正文保真、YAML 特殊字符转义和空位置字段。
-- 新增 GitHub Actions Android CI：使用 JDK 17、Gradle 9.6.0 和 Android SDK Platform 37，运行单元测试并构建 Debug APK；构建产物保留 14 天供下载。
+- 新增 GitHub Actions Android CI：使用 JDK 17、Gradle 9.6.0 和 Android SDK Platform 37，运行单元测试并构建 Debug APK；Compose BOM 固定为 2026.09.00（Compose 1.12.x），避免 1.13.x 对 API 37.1 的额外要求；构建产物保留 14 天供下载。
 - API 26 兼容性静态检查：本项目使用的 java.time、java.nio.file 和前台 LocationManager API 均以 API 26 为最低系统基线；仍需在 API 26 模拟器或实体设备上完成运行验收。
 
 ### M6 验证状态
 
-当前开发环境无法提供 Android SDK / Gradle 构建环境，因此尚未在本地实际运行 Gradle 编译或测试。GitHub Actions 的首次构建结果需要以仓库 Actions 页面为准。Debug APK 仅用于安装验收；正式发布还需配置用户自己的签名密钥并生成签名 Release APK。不要将签名密钥或密码提交到仓库。
+当前开发环境无法提供 Android SDK / Gradle 构建环境，因此尚未在本地实际运行 Gradle 编译或测试。首次 CI 因 Compose 1.13.0 的 compileSdk 37.1 要求而失败；现已将 Compose BOM 调整为 2026.09.00（Compose 1.12.x，最低 compileSdk 37），正在重新运行 CI 验证。Debug APK 仅用于安装验收；正式发布还需配置用户自己的签名密钥并生成签名 Release APK。不要将签名密钥或密码提交到仓库。
