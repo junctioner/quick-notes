@@ -11,7 +11,7 @@ plugins {
 val signingPropertiesFile = rootProject.file("keystore.properties")
 val signingProperties = Properties().apply {
     if (signingPropertiesFile.isFile) {
-        signingPropertiesFile.inputStream().use(::load)
+        signingPropertiesFile.inputStream().use { load(it) }
     }
 }
 fun signingValue(environmentName: String, propertyName: String): String? =
