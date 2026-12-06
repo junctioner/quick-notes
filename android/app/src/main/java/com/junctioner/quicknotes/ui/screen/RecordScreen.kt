@@ -75,31 +75,6 @@ fun RecordScreen(
                     fontSize = 12.sp
                 )
             }
-            IconButton(
-                onClick = {
-                    if (!isSaving && fragments.any { it.content.isNotBlank() }) {
-                        isSaving = true
-                        viewModel.saveDraftAsGroup(
-                            onSaved = {
-                                isSaving = false
-                                onSaved()
-                            },
-                            onError = { message ->
-                                isSaving = false
-                                onError(message)
-                            }
-                        )
-                    }
-                },
-                enabled = !isSaving && fragments.any { it.content.isNotBlank() }
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Save,
-                    contentDescription = "保存便签组",
-                    tint = if (fragments.any { it.content.isNotBlank() }) NoteBlue else NoteMuted,
-                    modifier = Modifier.size(25.dp)
-                )
-            }
         }
 
         Card(
@@ -117,12 +92,43 @@ fun RecordScreen(
                     .padding(horizontal = 15.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "新建便签",
-                    color = NoteInk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "新建便签",
+                        color = NoteInk,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = {
+                            if (!isSaving && fragments.any { it.content.isNotBlank() }) {
+                                isSaving = true
+                                viewModel.saveDraftAsGroup(
+                                    onSaved = {
+                                        isSaving = false
+                                        onSaved()
+                                    },
+                                    onError = { message ->
+                                        isSaving = false
+                                        onError(message)
+                                    }
+                                )
+                            }
+                        },
+                        enabled = !isSaving && fragments.any { it.content.isNotBlank() }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Save,
+                            contentDescription = "保存便签组",
+                            tint = if (fragments.any { it.content.isNotBlank() }) NoteBlue else NoteMuted,
+                            modifier = Modifier.size(23.dp)
+                        )
+                    }
+                }
 
                 if (fragments.isEmpty()) {
                     Text(
