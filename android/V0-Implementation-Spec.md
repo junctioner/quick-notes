@@ -187,8 +187,8 @@ M4 不配置 Git remote、不申请网络权限、不执行 Push。JGit 依赖�
 
 ## 15. M5 当前实现状态
 
-M5 已实现 Gitee 配置页面，支持 HTTPS 仓库地址、Gitee 用户名、Token 和目标分支（默认 main）。Token 由 Android Keystore 中的 AES-256-GCM 密钥加密，密文和 IV 保存在应用私有 SharedPreferences；Token 不会写入 Git remote URL、Git 配置或 Markdown。配置页支持留空保留已有 Token，以及主动清除 Token。
+M5 已实现 Gitee 配置页面，支持 HTTPS 仓库地址、Gitee 用户名、Token 和目标分支（默认 main），显示待推送数量、最近成功 Push 时间和同步结果。Token 由 Android Keystore 中的 AES-256-GCM 密钥加密，密文和 IV 保存在应用私有 SharedPreferences；Token 不会写入 Git remote URL、Git 配置或 Markdown。配置页支持留空保留已有 Token，以及主动清除 Token。
 
-手动 Push 使用 JGit CredentialsProvider 临时提供用户名和 Token，仅推送指定本地分支到同名远程分支。远程更新不是 fast-forward 或被服务器拒绝时停止操作，不使用 Force Push，不自动 Pull / Reset。成功后更新待推送记录的 pushedAt；失败时保留本地 Commit 和待推送状态。Manifest 增加 INTERNET 权限，并关闭 Auto Backup，避免 Keystore 密钥与加密 Token 数据在备份恢复时失配。
+手动 Push 使用 JGit CredentialsProvider 临时提供用户名和 Token，仅推送指定本地分支到同名远程分支。远程更新不是 fast-forward 或被服务器拒绝时停止操作，不使用 Force Push，不自动 Pull / Reset。成功后仅将目标分支 HEAD 文件树中实际包含的待推送记录更新 pushedAt，避免跨分支误标记；失败时保留本地 Commit 和待推送状态。Manifest 增加 INTERNET 权限，并关闭 Auto Backup，避免 Keystore 密钥与加密 Token 数据在备份恢复时失配。
 
-M5 代码尚未在 Android Studio 完成 Gradle 构建，也未连接真实 Gitee 仓库完成端到端验证。首次 Push 预期目标为用户创建的空 Gitee 仓库；若远程分支已有本地未知提交，将按非 fast-forward 规则拒绝 Push。
+M5 代码尚未在 Android Studio 完成 Gradle 构建，也未连接真实 Gitee 仓库完成端到端验证。首次 Push 预期目标为用户创建的空 Gitee 仓库；若远程分支已有本地未知提交，将按非 fast-forward 规则拒绝 Push。Gitee Token 应选择具有目标仓库读写权限的个人访问令牌。
