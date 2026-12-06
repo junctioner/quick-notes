@@ -85,10 +85,12 @@ class NoteDatabaseIntegrationTest {
     @Test
     fun lateDraftUpdatesCannotMutateArchivedFragments() = runBlocking {
         val fragment = repository.addFragment("active-draft", "归档时的正文", 100L, null)
+        val second = repository.addFragment("active-draft", "第二块", 150L, null)
         val note = repository.saveDraftAsGroup("active-draft", 200L, null)
 
-        // Simulate an autosave/location callback that was already queued when archive completed.
+        // Simulate autosave, location and reorder callbacks already queued at archive time.
         repository.updateFragment(fragment.id, "过期的草稿写入", 300L, null)
+        repository.reorderDraftFragments(listOf(second.id, fragment.id))
         repository.updateFragmentCreatedLocation(
             fragment.id,
             LocationSnapshot(31.2, 121.5, "迟到的创建地点")
@@ -98,12 +100,13 @@ class NoteDatabaseIntegrationTest {
             LocationSnapshot(31.3, 121.6, "迟到的修改地点")
         )
 
-        val stored = repository.getFragmentsByGroup(note.id).single()
-        assertEquals("归档时的正文", stored.content)
-        assertNull(stored.createdLatitude)
-        assertNull(stored.updatedLatitude)
-        assertNull(stored.createdAddress)
-        assertNull(stored.updatedAddress)
+        val stored = repository.getFragmentsByGroup(note.id)
+        assertEquals(listOf("归档时的正文", "第二块"), stored.map { it.content })
+        assertEquals(listOf(0, 1), stored.map { it.sortOrder })
+        assertNull(stored.first().createdLatitude)
+        assertNull(stored.first().updatedLatitude)
+        assertNull(stored.first().createdAddress)
+        assertNull(stored.first().updatedAddress)
     }
 
     @Test
