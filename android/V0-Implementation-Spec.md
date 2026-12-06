@@ -158,7 +158,7 @@ V0 需要：
 - [x] M3：定位权限、LocationManager、超时和 Geocoder。
 - [x] M4：Markdown、JGit 初始化、每条记录 Commit 和失败恢复。
 - [x] M5：Token 安全存储、Gitee 配置、首次 Push 和批量 Push。
-- M6：异常测试、API 26 兼容性验证、APK 构建和发布。
+- M6：异常测试、API 26 兼容性验证、APK 构建和发布（自动化测试与 CI 已补充，等待构建/设备验证）。
 
 每个里程碑都必须能够独立编译，并完成对应验收。
 
@@ -192,3 +192,16 @@ M5 已实现 Gitee 配置页面，支持 HTTPS 仓库地址、Gitee 用户名、
 手动 Push 使用 JGit CredentialsProvider 临时提供用户名和 Token，仅推送指定本地分支到同名远程分支。远程更新不是 fast-forward 或被服务器拒绝时停止操作，不使用 Force Push，不自动 Pull / Reset。成功后仅将目标分支 HEAD 文件树中实际包含的待推送记录更新 pushedAt，避免跨分支误标记；失败时保留本地 Commit 和待推送状态。Manifest 增加 INTERNET 权限，并关闭 Auto Backup，避免 Keystore 密钥与加密 Token 数据在备份恢复时失配。
 
 M5 代码尚未在 Android Studio 完成 Gradle 构建，也未连接真实 Gitee 仓库完成端到端验证。首次 Push 预期目标为用户创建的空 Gitee 仓库；若远程分支已有本地未知提交，将按非 fast-forward 规则拒绝 Push。Gitee Token 应选择具有目标仓库读写权限的个人访问令牌。
+
+
+## 16. M6 当前实现状态
+
+M6 已补充以下代码与工程配置：
+
+1. 定位捕获显式重新抛出 CancellationException，避免协程取消被误判为定位失败。
+2. 标题生成逻辑提取到独立 NoteTitleGenerator，保持原文不变，并由保存流程与单元测试共同调用。
+3. 新增 JVM 单元测试，覆盖标题规则、Markdown 标记、标题截断、空白输入、UTC 文件路径、Markdown 正文保真、YAML 特殊字符和空位置字段。
+4. 新增 GitHub Actions Android CI，在 JDK 17 + Gradle 9.6.0 + Android SDK Platform 37 环境中运行 :app:testDebugUnitTest 和 :app:assembleDebug，并上传 Debug APK 构建产物。
+5. API 26 兼容性已进行源码级检查；仍需在 API 26 模拟器或实体设备完成安装、定位权限和本地 Git 实测。
+
+**尚未完成的验收：**当前执行环境没有 Android SDK 和 Gradle，未能实际执行 Gradle Sync、单元测试或 APK 构建。首次 CI 结果尚待 GitHub Actions 执行确认。Debug APK 不是正式签名发布包；正式 Release 需要用户自行配置签名密钥，且密钥不得提交到 Git。
