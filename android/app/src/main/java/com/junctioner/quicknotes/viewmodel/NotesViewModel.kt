@@ -73,6 +73,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 giteeSettingsStore.saveConfig(repositoryUrl, username, branch, token)
                 _giteeConfig.value = giteeSettingsStore.loadConfig()
                 _pushStatus.value = "Gitee 配置已安全保存"
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _pushStatus.value = error.message ?: "配置保存失败"
             }
@@ -85,6 +87,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 giteeSettingsStore.clearToken()
                 _giteeConfig.value = giteeSettingsStore.loadConfig()
                 _pushStatus.value = "Token 已清除"
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _pushStatus.value = error.message ?: "清除 Token 失败"
             }
@@ -130,6 +134,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     "分支 Push 成功，但该分支不包含待推送记录；请检查目标分支"
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _pushStatus.value = error.message ?: "Push 失败；本地记录未受影响"
             } finally {
