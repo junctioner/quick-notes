@@ -1,6 +1,5 @@
 package com.junctioner.quicknotes.data.repository
 
-import androidx.room.withTransaction
 import com.junctioner.quicknotes.data.database.NoteDao
 import com.junctioner.quicknotes.data.database.NoteEntity
 import com.junctioner.quicknotes.data.database.NoteFragmentEntity
