@@ -49,16 +49,16 @@
 
 采用单 Android App Module，按包分层：
 
-- `ui/`：Compose 页面、组件、导航和主题。
-- `viewmodel/`：页面状态管理。
-- `domain/`：领域模型和业务用例。
-- `data/database/`：Room 数据库和 DAO。
-- `data/repository/`：Repository 实现。
-- `data/location/`：Android LocationManager 和 Geocoder。
-- `data/markdown/`：Markdown 文件生成。
-- `data/git/`：JGit 本地仓库、Commit 和 Push。
-- `data/settings/`：DataStore 与 Token 安全存储。
-- `di/`：依赖组装。
+- ui/：Compose 页面、组件、导航和主题。
+- viewmodel/：页面状态管理。
+- domain/：领域模型和业务用例。
+- data/database/：Room 数据库和 DAO。
+- data/repository/：Repository 实现。
+- data/location/：Android LocationManager 和 Geocoder。
+- data/markdown/：Markdown 文件生成。
+- data/git/：JGit 本地仓库、Commit 和 Push。
+- data/settings/：DataStore 与 Token 安全存储。
+- di/：依赖组装。
 
 Composable 不直接执行数据库、定位或 Git 操作。
 
@@ -94,7 +94,7 @@ Room 是记录数据的权威来源；Markdown 是可读和迁移载体；Git �
 7. Git Add 并为该记录创建独立 Commit。
 8. 更新 Markdown / Git 状态和 Commit SHA。
 
-Room 写入失败时提示用户且不清空输入。Markdown 或 Git 失败时保留 Room 数据，标记待处理，下次启动或用户重试时补偿。Git 操作必须串行化，并在重试前检查文件和提交历史，避免重复 Commit。
+Room 写入失败时提示用户且不清空输入。Markdown 或 Git 失败时保留 Room 数据，记录错误状态；应用启动时重试未完成的导出。Git 操作必须串行化，并在重试前检查 HEAD 中对应文件内容，避免重复 Commit。
 
 标题使用确定性规则：取第一段非空内容，去除明显 Markdown 标记，最多 30 个字符并在截断时加省略号。原文不得因标题处理而改变。
 
@@ -102,15 +102,21 @@ Room 写入失败时提示用户且不清空输入。Markdown 或 Git 失败时�
 
 文件路径：
 
-`notes/YYYY/MM/<UUID>.md`
+notes/YYYY/MM/<UUID>.md
 
-文件包含 id、ISO 8601 创建时间、经纬度、地址和完整正文。空坐标或地址写为 null。文件先写临时文件，再原子替换。
+年月按 UTC 创建时间计算。文件包含 YAML front matter：id、ISO 8601 创建时间、经纬度、地址；正文保留完整原文。字符串使用 YAML 双引号转义，空坐标或地址写为 null。文件先写临时文件，再原子替换（不支持原子移动时降级为普通替换）。
 
-本地 Git 仓库位于应用私有目录。默认分支为 `main`，远程名为 `origin`。每条记录单独 Commit，例如：
+本地 Git 仓库位于应用私有目录：
 
-`Add note: 2026-12-06 12:30`
+files/notes-git/
 
-不得将数据库文件、Token、日志或临时文件提交到 Git。
+首次初始化分支为 main，远程未配置。每条记录单独 Commit，例如：
+
+Add note: 2026-12-06 12:30
+
+Commit 时间格式按 UTC 生成。不得将 Room 数据库、Token、日志或临时文件提交到 Git。JGit 操作通过 Mutex 串行化。
+
+若记录对应的 Markdown 内容已经存在于 HEAD 中，重试流程复用该文件最近一次提交的 SHA，不再产生重复 Commit。若文件尚未提交，则 Add 并创建新 Commit。
 
 ## 7. 定位和地址转换
 
@@ -150,7 +156,7 @@ V0 需要：
 - [x] M1：Android 工程骨架、Compose 主题、导航和三个页面。
 - [x] M2：Room、保存、读取、列表和详情。
 - [x] M3：定位权限、LocationManager、超时和 Geocoder。
-- M4：Markdown、JGit 初始化、每条记录 Commit 和失败恢复。
+- [x] M4：Markdown、JGit 初始化、每条记录 Commit 和失败恢复。
 - M5：Token 安全存储、Gitee 配置、首次 Push 和批量 Push。
 - M6：异常测试、API 26 兼容性验证、APK 构建和发布。
 
@@ -158,7 +164,7 @@ V0 需要：
 
 ## 11. M3 当前实现状态
 
-M3 已在 Manifest 中声明精确与大致位置权限，不申请后台定位。保存按钮在未授权时发起运行时权限请求；用户拒绝后仍继续保存。`LocationCapture` 使用原生 `LocationManager` 尝试一次前台定位，最多等待 8 秒；精确权限下尝试 GPS 和网络 provider，大致位置权限下使用网络 provider。定位成功后调用系统 `Geocoder` 反向解析地址。任何定位或地址解析异常均降级为坐标或无位置，不阻止 Room 保存。创建时间在用户点击保存时生成，避免 8 秒等待影响时间戳。
+M3 已在 Manifest 中声明精确与大致位置权限，不申请后台定位。保存按钮在未授权时发起运行时权限请求；用户拒绝后仍继续保存。LocationCapture 使用原生 LocationManager 尝试一次前台定位，最多等待 8 秒；精确权限下尝试 GPS 和网络 provider，大致位置权限下使用网络 provider。定位成功后调用系统 Geocoder 反向解析地址。任何定位或地址解析异常均降级为坐标或无位置，不阻止 Room 保存。创建时间在用户点击保存时生成，避免 8 秒等待影响时间戳。
 
 M3 尚未在 Android Studio / 实机环境中完成编译和定位验收；不同设备的网络定位 provider 与 Geocoder 后端可用性可能不同。
 
@@ -166,8 +172,14 @@ M3 尚未在 Android Studio / 实机环境中完成编译和定位验收；不�
 
 M2 已实现 Room 数据库、NoteEntity、DAO、Repository、ViewModel、记录保存、时间倒序列表和记录详情。标题按首个非空行生成，去除常见 Markdown 标记后最多 30 个字符。数据库是本阶段唯一持久化来源，Markdown 与 Git 状态字段仅作为后续阶段预留。
 
-M2 尚未完成 Android Studio / Gradle 实际构建验证；合并前需执行 Gradle Sync 与 `:app:assembleDebug`。
+M2 尚未完成 Android Studio / Gradle 实际构建验证；合并前需执行 Gradle Sync 与 :app:assembleDebug。
 
 ## 13. M1 当前实现边界
 
-M1 交付 Kotlin + Compose 工程骨架、Gradle 配置、主题、导航和三个基础页面。M2 已将保存和列表接入 Room；M3 已接入前台定位与地址转换；Markdown、Git 和 Push 仍未实现。
+M1 交付 Kotlin + Compose 工程骨架、Gradle 配置、主题、导航和三个基础页面。M2 已将保存和列表接入 Room；M3 已接入前台定位与地址转换；M4 已接入 Markdown 和本地 Git Commit。
+
+## 14. M4 当前实现状态
+
+M4 新增 NoteMarkdownWriter、LocalNoteGitRepository 和 NoteExportService。Room 保存后，后台生成 Markdown 并写入应用私有目录的本地 Git 仓库；本地仓库首次初始化为 main 分支，每条记录单独 Add / Commit。DAO 维护 Markdown / Git 状态、Commit SHA 和错误信息。应用启动时查询尚未完成的记录并重试。通过检查 HEAD 中同路径文件的内容实现提交幂等性，避免 Room 状态更新失败后再次生成重复提交。
+
+M4 不配置 Git remote、不申请网络权限、不执行 Push。JGit 依赖版本为 7.8.1.202611041320-r。本阶段代码尚未在 Android Studio / Android 设备上完成 Gradle 构建和运行验证。
