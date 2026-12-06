@@ -93,12 +93,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 val location = locationCapture.capture()
                 if (location != null && !_isArchiving.value) {
                     withContext(Dispatchers.IO) {
-                        repository.updateFragment(
-                            id = fragment.id,
-                            content = fragment.content,
-                            updatedAt = fragment.createdAt,
-                            location = location
-                        )
+                        // Location enrichment must never write the initial text back over edits.
+                        repository.updateFragmentCreatedLocation(fragment.id, location)
                     }
                 }
             } catch (cancelled: CancellationException) {
@@ -133,12 +129,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 val location = locationCapture.capture()
                 if (location != null) {
                     withContext(Dispatchers.IO) {
-                        repository.updateFragment(
-                            id = id,
-                            content = content,
-                            updatedAt = updatedAt,
-                            location = location
-                        )
+                        // Persist location independently so a delayed task cannot overwrite newer text.
+                        repository.updateFragmentUpdatedLocation(id, location)
                     }
                 }
             } catch (cancelled: CancellationException) {
