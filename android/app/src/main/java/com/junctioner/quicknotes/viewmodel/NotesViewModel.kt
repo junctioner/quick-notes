@@ -8,9 +8,12 @@ import com.junctioner.quicknotes.data.database.QuickNotesDatabase
 import com.junctioner.quicknotes.data.git.NoteExportService
 import com.junctioner.quicknotes.data.location.LocationCapture
 import com.junctioner.quicknotes.data.repository.NoteRepository
+import com.junctioner.quicknotes.data.settings.GiteeConfig
+import com.junctioner.quicknotes.data.settings.GiteeSettingsStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -22,6 +25,22 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     )
     private val locationCapture = LocationCapture(application)
     private val exportService = NoteExportService(application)
+    private val giteeSettingsStore = GiteeSettingsStore(application)
+
+    private val _giteeConfig = MutableStateFlow(GiteeConfig())
+    val giteeConfig = _giteeConfig
+
+    private val _pushStatus = MutableStateFlow("尚未同步")
+    val pushStatus = _pushStatus
+
+    private val _isPushing = MutableStateFlow(false)
+    val isPushing = _isPushing
+
+    val unpushedCount = repository.unpushedCount.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = 0
+    )
 
     val notes = repository.notes.stateIn(
         scope = viewModelScope,
@@ -30,7 +49,87 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     init {
+        _giteeConfig.value = runCatching { giteeSettingsStore.loadConfig() }
+            .getOrDefault(GiteeConfig())
         retryPendingExports()
+    }
+
+    fun saveGiteeSettings(
+        repositoryUrl: String,
+        username: String,
+        branch: String,
+        token: String,
+        onComplete: (String) -> Unit
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                require(repositoryUrl.startsWith("https://gitee.com/", ignoreCase = true)) {
+                    "请输入 Gitee HTTPS 仓库地址"
+                }
+                require(username.isNotBlank()) { "请填写 Gitee 用户名" }
+                require(org.eclipse.jgit.lib.Repository.isValidRefName(
+                    "refs/heads/${branch.ifBlank { "main" }}"
+                )) { "目标分支名称无效" }
+                giteeSettingsStore.saveConfig(repositoryUrl, username, branch, token)
+                _giteeConfig.value = giteeSettingsStore.loadConfig()
+                onComplete("配置已安全保存")
+            } catch (error: Exception) {
+                onComplete(error.message ?: "配置保存失败")
+            }
+        }
+    }
+
+    fun clearGiteeToken(onComplete: (String) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                giteeSettingsStore.clearToken()
+                _giteeConfig.value = giteeSettingsStore.loadConfig()
+                onComplete("Token 已清除")
+            } catch (error: Exception) {
+                onComplete(error.message ?: "清除 Token 失败")
+            }
+        }
+    }
+
+    fun pushToGitee() {
+        if (_isPushing.value) return
+        viewModelScope.launch {
+            _isPushing.value = true
+            _pushStatus.value = "正在连接 Gitee…"
+            try {
+                val credentials = withContext(Dispatchers.IO) {
+                    giteeSettingsStore.loadCredentials()
+                }
+                val pending = withContext(Dispatchers.IO) {
+                    repository.getUnpushedCommittedNotes()
+                }
+                if (pending.isEmpty()) {
+                    _pushStatus.value = "没有待推送记录"
+                    return@launch
+                }
+
+                val result = withContext(Dispatchers.IO) {
+                    exportService.pushToGitee(
+                        repositoryUrl = credentials.repositoryUrl,
+                        username = credentials.username,
+                        token = credentials.token,
+                        branch = credentials.branch
+                    )
+                }
+                withContext(Dispatchers.IO) {
+                    repository.markPushed(
+                        ids = pending.map { it.id },
+                        pushedAt = result.pushedAt
+                    )
+                }
+                _pushStatus.value =
+                    "Push 成功：${pending.size} 条记录，分支 ${result.branch}"
+            } catch (error: Exception) {
+                _pushStatus.value = error.message ?: "Push 失败；本地记录未受影响"
+            } finally {
+                _isPushing.value = false
+            }
+        }
     }
 
     fun observeNote(id: String): Flow<NoteEntity?> = repository.observeNote(id)
