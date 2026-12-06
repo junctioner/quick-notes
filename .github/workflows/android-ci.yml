@@ -39,7 +39,13 @@ jobs:
           packages: ''
 
       - name: Install Android SDK Platform
-        run: sdkmanager "platforms;android-37"
+        run: |
+          sdkmanager "platforms;android-37.0"
+          # The API 37 package is published as android-37.0, while AGP
+          # resolves compileSdk 37 through the conventional android-37 path.
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
 
       - name: Run unit tests and assemble debug APK
         working-directory: android
