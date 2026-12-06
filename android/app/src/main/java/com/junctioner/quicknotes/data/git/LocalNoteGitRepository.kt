@@ -71,6 +71,91 @@ class LocalNoteGitRepository(context: Context) {
             }
         }
 
+    suspend fun pushToGitee(
+        repositoryUrl: String,
+        username: String,
+        token: String,
+        branch: String
+    ): GiteePushResult = mutex.withLock {
+        require(repositoryUrl.isNotBlank()) { "请填写 Gitee 仓库 HTTPS 地址" }
+        require(username.isNotBlank()) { "请填写 Gitee 用户名" }
+        require(token.isNotBlank()) { "请配置 Gitee Token" }
+        require(org.eclipse.jgit.lib.Repository.isValidRefName("refs/heads/$branch")) {
+            "目标分支名称无效"
+        }
+        val uri = java.net.URI(repositoryUrl.trim())
+        require(uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals("gitee.com", ignoreCase = true) &&
+            uri.userInfo == null && uri.query == null && uri.fragment == null
+        ) { "仓库地址必须是有效的 Gitee HTTPS 地址" }
+        val segments = uri.path.trim('/').split('/')
+        require(segments.size == 2 && segments.none { it.isBlank() }) {
+            "仓库地址格式应为 https://gitee.com/用户名/仓库名.git"
+        }
+
+        val git = Git.open(repositoryDirectory)
+        git.use { repository ->
+            val localRef = "refs/heads/$branch"
+            if (repository.repository.resolve(localRef) == null) {
+                repository.checkout()
+                    .setCreateBranch(true)
+                    .setName(branch)
+                    .setStartPoint(Constants.HEAD)
+                    .call()
+            } else {
+                repository.checkout().setName(branch).call()
+            }
+
+            val hasOrigin = repository.remoteList().call()
+                .any { it.name == "origin" }
+            if (hasOrigin) {
+                repository.remoteSetUrl()
+                    .setRemoteName("origin")
+                    .setRemoteUri(org.eclipse.jgit.transport.URIish(repositoryUrl.trim()))
+                    .call()
+            } else {
+                repository.remoteAdd()
+                    .setName("origin")
+                    .setUri(org.eclipse.jgit.transport.URIish(repositoryUrl.trim()))
+                    .call()
+            }
+
+            val pushResult = repository.push()
+                .setRemote("origin")
+                .setCredentialsProvider(
+                    org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider(username, token)
+                )
+                .setRefSpecs(
+                    org.eclipse.jgit.transport.RefSpec("$localRef:$localRef")
+                )
+                .call()
+                .firstOrNull()
+                ?: throw IllegalStateException("Gitee 未返回 Push 结果")
+
+            val rejected = pushResult.remoteUpdates.firstOrNull {
+                it.status != org.eclipse.jgit.transport.RemoteRefUpdate.Status.OK &&
+                    it.status != org.eclipse.jgit.transport.RemoteRefUpdate.Status.UP_TO_DATE
+            }
+            if (rejected != null) {
+                throw IllegalStateException(
+                    when (rejected.status) {
+                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD ->
+                            "远程分支存在本地没有的提交，已停止 Push；请先处理分支差异"
+                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NODELETE,
+                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED ->
+                            "远程仓库拒绝更新，未覆盖远程内容"
+                        else -> "Gitee Push 失败：${rejected.status}"
+                    }
+                )
+            }
+            GiteePushResult(
+                branch = branch,
+                pushedCommit = repository.repository.resolve(Constants.HEAD).name,
+                pushedAt = System.currentTimeMillis()
+            )
+        }
+    }
+
     private fun openOrInitialize(): Git {
         val gitDirectory = File(repositoryDirectory, ".git")
         if (gitDirectory.isDirectory) {
