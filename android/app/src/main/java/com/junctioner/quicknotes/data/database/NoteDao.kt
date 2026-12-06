@@ -30,7 +30,7 @@ interface NoteDao {
     @Query("SELECT * FROM note_fragments WHERE draftKey = :draftKey AND groupId IS NULL ORDER BY sortOrder ASC, createdAt ASC")
     suspend fun getDraftFragments(draftKey: String): List<NoteFragmentEntity>
 
-    @Query("UPDATE note_fragments SET content = :content, updatedAt = :updatedAt, updatedLatitude = COALESCE(:latitude, updatedLatitude), updatedLongitude = COALESCE(:longitude, updatedLongitude), updatedAddress = COALESCE(:address, updatedAddress) WHERE id = :id")
+    @Query("UPDATE note_fragments SET content = :content, updatedAt = :updatedAt, updatedLatitude = COALESCE(:latitude, updatedLatitude), updatedLongitude = COALESCE(:longitude, updatedLongitude), updatedAddress = COALESCE(:address, updatedAddress) WHERE id = :id AND groupId IS NULL")
     suspend fun updateFragmentContent(
         id: String,
         content: String,
@@ -43,7 +43,7 @@ interface NoteDao {
     @Query("DELETE FROM note_fragments WHERE id = :id AND groupId IS NULL")
     suspend fun deleteDraftFragment(id: String)
 
-    @Query("UPDATE note_fragments SET createdLatitude = :latitude, createdLongitude = :longitude, createdAddress = :address WHERE id = :id")
+    @Query("UPDATE note_fragments SET createdLatitude = :latitude, createdLongitude = :longitude, createdAddress = :address WHERE id = :id AND groupId IS NULL")
     suspend fun updateFragmentCreatedLocation(
         id: String,
         latitude: Double,
@@ -51,7 +51,7 @@ interface NoteDao {
         address: String?
     )
 
-    @Query("UPDATE note_fragments SET updatedLatitude = :latitude, updatedLongitude = :longitude, updatedAddress = :address WHERE id = :id")
+    @Query("UPDATE note_fragments SET updatedLatitude = :latitude, updatedLongitude = :longitude, updatedAddress = :address WHERE id = :id AND groupId IS NULL")
     suspend fun updateFragmentUpdatedLocation(
         id: String,
         latitude: Double,
