@@ -124,27 +124,85 @@ def get_artifact(session, repo, run_id, artifact_name):
 
 
 def download_artifact(session, repo, artifact_id, output_dir):
-    log("正在下载 APK Artifact...")
+    log("正在请求 GitHub Artifact 下载地址...")
 
     url = (
         f"{API_BASE}/repos/{repo}/actions/artifacts/"
         f"{artifact_id}/zip"
     )
 
+    # 先请求 GitHub API，但不自动跟随重定向。
+    # GitHub 通常会返回 302，并在 Location 中提供临时下载地址。
     response = session.get(
         url,
-        stream=True,
-        timeout=180
+        allow_redirects=False,
+        timeout=60
     )
-    response.raise_for_status()
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    zip_path = output_dir / "github-artifact.zip"
+    if response.status_code == 401:
+        details = response.text[:2000]
+        fail(
+            "GitHub 拒绝访问 Artifact（HTTP 401）。"
+            "请确认仓库公开状态；如果使用 --use-token，"
+            "请检查 Token 是否有效且具有 Actions: Read 权限。"
+            f"\nGitHub 返回信息：{details}"
+        )
 
-    with open(zip_path, "wb") as file:
-        for chunk in response.iter_content(chunk_size=1024 * 1024):
-            if chunk:
-                file.write(chunk)
+    if response.status_code == 403:
+        details = response.text[:2000]
+        fail(
+            "GitHub 禁止访问 Artifact（HTTP 403），"
+            "可能是 Token 权限不足或 API 限额已用尽。"
+            f"\nGitHub 返回信息：{details}"
+        )
+
+    if response.status_code == 404:
+        fail("Artifact 不存在，或当前身份无权访问该 Artifact。")
+
+    # 兼容 GitHub 返回重定向地址，以及直接返回 ZIP 内容的情况。
+    if response.status_code in (301, 302, 303, 307, 308):
+        download_url = response.headers.get("Location")
+        response.close()
+
+        if not download_url:
+            fail("GitHub 返回了重定向，但没有提供下载地址。")
+
+        log("已获取临时下载地址，正在下载 Artifact...")
+
+        # 临时存储地址不需要 GitHub Token，避免将认证信息
+        # 带到 GitHub 以外的下载主机。
+        download_response = requests.get(
+            download_url,
+            stream=True,
+            timeout=180
+        )
+    elif response.status_code == 200:
+        # 某些响应可能直接返回 ZIP 文件。
+        download_response = response
+    else:
+        details = response.text[:2000]
+        status = response.status_code
+        response.close()
+        fail(
+            f"获取 Artifact 下载地址失败（HTTP {status}）。"
+            f"\nGitHub 返回信息：{details}"
+        )
+
+    try:
+        download_response.raise_for_status()
+
+        output_dir.mkdir(parents=True, exist_ok=True)
+        zip_path = output_dir / "github-artifact.zip"
+
+        with open(zip_path, "wb") as file:
+            for chunk in download_response.iter_content(
+                chunk_size=1024 * 1024
+            ):
+                if chunk:
+                    file.write(chunk)
+
+    finally:
+        download_response.close()
 
     log(f"下载完成：{zip_path}")
     return zip_path
@@ -318,7 +376,7 @@ def main():
         fail("仓库格式错误，应为 owner/repository。")
 
     output_dir = Path(args.output_dir).resolve()
-    session = create_session()
+    session = create_session(use_token=args.use_token)
 
     try:
         run = find_run(
