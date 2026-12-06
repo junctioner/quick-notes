@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -70,6 +71,7 @@ fun QuickNotesNavigationBar(
     onNavigate: (String) -> Unit
 ) {
     NavigationBar(
+        modifier = Modifier.height(56.dp),
         containerColor = Color.White,
         contentColor = Color(0xFF397FCB),
         tonalElevation = 0.dp
@@ -90,7 +92,8 @@ fun QuickNotesNavigationBar(
                     contentDescription = null
                 )
             },
-            label = { Text("记录") }
+            label = null,
+            alwaysShowLabel = false
         )
         NavigationBarItem(
             selected = currentRoute == NoteDestination.List.route,
@@ -108,7 +111,8 @@ fun QuickNotesNavigationBar(
                     contentDescription = null
                 )
             },
-            label = { Text("列表") }
+            label = null,
+            alwaysShowLabel = false
         )
     }
 }
