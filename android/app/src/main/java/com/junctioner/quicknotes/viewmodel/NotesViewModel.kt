@@ -30,6 +30,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private val _giteeConfig = MutableStateFlow(GiteeConfig())
     val giteeConfig = _giteeConfig
 
+    private val _settingsSaveVersion = MutableStateFlow(0)
+    val settingsSaveVersion = _settingsSaveVersion
+
     private val _pushStatus = MutableStateFlow("尚未同步")
     val pushStatus = _pushStatus
 
@@ -77,6 +80,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 )) { "目标分支名称无效" }
                 giteeSettingsStore.saveConfig(repositoryUrl, username, branch, token)
                 _giteeConfig.value = giteeSettingsStore.loadConfig()
+                _settingsSaveVersion.value += 1
                 _pushStatus.value = "Gitee 配置已安全保存"
             } catch (cancelled: CancellationException) {
                 throw cancelled
