@@ -9,7 +9,7 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 - [x] M3：位置获取与地址转换
 - [x] M4：Markdown 文件生成与本地 JGit Commit
 - [x] M5：Gitee 配置与批量 Push
-- [ ] M6：测试、兼容性验证与发布
+- [ ] M6：测试、兼容性验证与发布（测试与 CI 已补充，等待真实构建验证）
 
 ## 工程参数
 
@@ -97,3 +97,16 @@ UI 使用 Jetpack Compose；页面入口通过 Navigation Compose 管理。业�
 ## 版本说明
 
 仓库原有规划文档记录过 Flutter/Windows 方向。当前已确认的 quick-notes V0 决策改为 Android 原生 Kotlin + Jetpack Compose；本目录是 V0 Android 实施入口。原有产品资料继续保留，后续如需更新总览文档再单独调整。
+
+
+## M6 实施内容（构建验证待完成）
+
+- 修复定位捕获在协程取消时将 CancellationException 当作普通定位失败吞掉的问题；现在会正确向上抛出取消信号。
+- 将标题生成规则提取为独立的 NoteTitleGenerator，保存流程和测试共用同一实现。
+- 新增 JVM 单元测试，覆盖标题提取、Markdown 标记清理、标题截断、空白内容、UTC 文件目录、正文保真、YAML 特殊字符转义和空位置字段。
+- 新增 GitHub Actions Android CI：使用 JDK 17、Gradle 9.6.0 和 Android SDK Platform 37，运行单元测试并构建 Debug APK；构建产物保留 14 天供下载。
+- API 26 兼容性静态检查：本项目使用的 java.time、java.nio.file 和前台 LocationManager API 均以 API 26 为最低系统基线；仍需在 API 26 模拟器或实体设备上完成运行验收。
+
+### M6 验证状态
+
+当前开发环境无法提供 Android SDK / Gradle 构建环境，因此尚未在本地实际运行 Gradle 编译或测试。GitHub Actions 的首次构建结果需要以仓库 Actions 页面为准。Debug APK 仅用于安装验收；正式发布还需配置用户自己的签名密钥并生成签名 Release APK。不要将签名密钥或密码提交到仓库。
