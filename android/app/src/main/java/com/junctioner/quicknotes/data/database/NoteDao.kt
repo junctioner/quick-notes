@@ -29,7 +29,7 @@ interface NoteDao {
     @Query("SELECT * FROM note_fragments WHERE draftKey = :draftKey AND groupId IS NULL ORDER BY sortOrder ASC, createdAt ASC")
     suspend fun getDraftFragments(draftKey: String): List<NoteFragmentEntity>
 
-    @Query("UPDATE note_fragments SET content = :content, updatedAt = :updatedAt, updatedLatitude = :latitude, updatedLongitude = :longitude, updatedAddress = :address WHERE id = :id")
+    @Query("UPDATE note_fragments SET content = :content, updatedAt = :updatedAt, updatedLatitude = COALESCE(:latitude, updatedLatitude), updatedLongitude = COALESCE(:longitude, updatedLongitude), updatedAddress = COALESCE(:address, updatedAddress) WHERE id = :id")
     suspend fun updateFragmentContent(
         id: String,
         content: String,
