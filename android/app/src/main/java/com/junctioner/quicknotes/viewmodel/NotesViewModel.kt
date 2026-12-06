@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.junctioner.quicknotes.data.database.NoteEntity
+import com.junctioner.quicknotes.data.database.NoteFragmentEntity
 import com.junctioner.quicknotes.data.database.QuickNotesDatabase
 import com.junctioner.quicknotes.data.git.NoteExportService
 import com.junctioner.quicknotes.data.location.LocationCapture
@@ -56,6 +57,102 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()
     )
+
+    companion object {
+        const val ACTIVE_DRAFT_KEY = "active-draft"
+    }
+
+    val draftFragments = repository.observeDraftFragments(ACTIVE_DRAFT_KEY).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
+    fun observeFragmentsByGroup(groupId: String): Flow<List<NoteFragmentEntity>> =
+        repository.observeFragmentsByGroup(groupId)
+
+    fun addFragment(initialContent: String = "", onError: (String) -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                val location = locationCapture.capture()
+                withContext(Dispatchers.IO) {
+                    repository.addFragment(
+                        draftKey = ACTIVE_DRAFT_KEY,
+                        content = initialContent,
+                        createdAt = System.currentTimeMillis(),
+                        location = location
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onError(error.message ?: "添加内容块失败")
+            }
+        }
+    }
+
+    fun updateFragment(
+        id: String,
+        content: String,
+        onError: (String) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            try {
+                val location = locationCapture.capture()
+                withContext(Dispatchers.IO) {
+                    repository.updateFragment(
+                        id = id,
+                        content = content,
+                        updatedAt = System.currentTimeMillis(),
+                        location = location
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onError(error.message ?: "内容自动保存失败")
+            }
+        }
+    }
+
+    fun deleteDraftFragment(id: String, onError: (String) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.deleteDraftFragment(id)
+            } catch (cancelled: CancellationException) {
+                onError(cancelled.message ?: "删除内容块失败")
+            } catch (error: Exception) {
+                onError(error.message ?: "删除内容块失败")
+            }
+        }
+    }
+
+    fun reorderDraftFragments(idsInOrder: List<String>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.reorderDraftFragments(idsInOrder)
+        }
+    }
+
+    fun saveDraftAsGroup(onSaved: () -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val location = locationCapture.capture()
+                val note = withContext(Dispatchers.IO) {
+                    repository.saveDraftAsGroup(
+                        draftKey = ACTIVE_DRAFT_KEY,
+                        createdAt = System.currentTimeMillis(),
+                        location = location
+                    )
+                }
+                onSaved()
+                withContext(Dispatchers.IO) { exportNote(note) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onError(error.message ?: "保存便签组失败")
+            }
+        }
+    }
 
     init {
         _giteeConfig.value = runCatching { giteeSettingsStore.loadConfig() }
