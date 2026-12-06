@@ -1,0 +1,135 @@
+package com.junctioner.quicknotes.data
+
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.junctioner.quicknotes.data.database.QuickNotesDatabase
+import com.junctioner.quicknotes.data.repository.NoteRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class NoteDatabaseIntegrationTest {
+    private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private lateinit var database: QuickNotesDatabase
+    private lateinit var repository: NoteRepository
+
+    @Before
+    fun setUp() {
+        database = Room.inMemoryDatabaseBuilder(
+            context,
+            QuickNotesDatabase::class.java
+        ).allowMainThreadQueries().build()
+        repository = NoteRepository(database)
+    }
+
+    @After
+    fun tearDown() {
+        if (::database.isInitialized) database.close()
+    }
+
+    @Test
+    fun archiveUsesOneConsistentSnapshotAndDropsBlankBlocks() = runBlocking {
+        repository.addFragment("active-draft", "第一块", 100L, null)
+        repository.addFragment("active-draft", "   ", 200L, null)
+        repository.addFragment("active-draft", "第二块", 300L, null)
+
+        val note = repository.saveDraftAsGroup("active-draft", 400L, null)
+        val grouped = repository.getFragmentsByGroup(note.id)
+        val remainingDraft = database.noteDao()
+            .observeDraftFragments("active-draft").first()
+
+        assertEquals("第一块\n\n第二块", note.content)
+        assertEquals(listOf("第一块", "第二块"), grouped.map { it.content })
+        assertEquals(listOf(0, 2), grouped.map { it.sortOrder })
+        assertEquals(emptyList<com.junctioner.quicknotes.data.database.NoteFragmentEntity>(), remainingDraft)
+        assertNull(grouped.first().groupId?.takeIf { it != note.id })
+        assertEquals(note.content, grouped.joinToString("\n\n") { it.content })
+    }
+
+    @Test
+    fun failedEmptyArchiveDoesNotCreateNoteOrConsumeDraft() = runBlocking {
+        repository.addFragment("active-draft", "   ", 100L, null)
+
+        val error = runCatching {
+            repository.saveDraftAsGroup("active-draft", 200L, null)
+        }.exceptionOrNull()
+
+        assertNotNull(error)
+        assertEquals(0, database.noteDao().observeCount().first())
+        assertEquals(1, database.noteDao().observeDraftFragments("active-draft").first().size)
+    }
+
+    @Test
+    fun migrationPreservesLegacyNoteAndCreatesItsFragment() = runBlocking {
+        val databaseName = "migration-test.db"
+        context.deleteDatabase(databaseName)
+        val file = context.getDatabasePath(databaseName)
+        file.parentFile?.mkdirs()
+        val legacy = SQLiteDatabase.openOrCreateDatabase(file, null)
+        legacy.execSQL(
+            """
+            CREATE TABLE notes (
+                id TEXT NOT NULL PRIMARY KEY,
+                content TEXT NOT NULL,
+                title TEXT NOT NULL,
+                createdAt INTEGER NOT NULL,
+                latitude REAL,
+                longitude REAL,
+                address TEXT,
+                markdownStatus TEXT NOT NULL,
+                gitStatus TEXT NOT NULL,
+                commitHash TEXT,
+                pushedAt INTEGER,
+                lastError TEXT
+            )
+            """.trimIndent()
+        )
+        legacy.execSQL(
+            """
+            INSERT INTO notes (
+                id, content, title, createdAt, latitude, longitude, address,
+                markdownStatus, gitStatus, commitHash, pushedAt, lastError
+            ) VALUES (
+                'legacy-note-1', '旧正文', '旧标题', 123456, 31.2, 121.5,
+                '旧地点', 'GENERATED', 'COMMITTED', 'abc123', 987654, NULL
+            )
+            """.trimIndent()
+        )
+        legacy.version = 1
+        legacy.close()
+
+        val migrated = Room.databaseBuilder(
+            context,
+            QuickNotesDatabase::class.java,
+            databaseName
+        ).addMigrations(QuickNotesDatabase.MIGRATION_1_2)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val fragments = migrated.noteDao().getFragmentsByGroup("legacy-note-1")
+            val note = migrated.noteDao().observeById("legacy-note-1").first()
+
+            assertNotNull(note)
+            assertEquals("旧正文", fragments.single().content)
+            assertEquals(123456L, fragments.single().createdAt)
+            assertEquals("旧地点", fragments.single().createdAddress)
+            assertEquals("GENERATED", note?.markdownStatus)
+            assertEquals("COMMITTED", note?.gitStatus)
+            assertEquals("abc123", note?.commitHash)
+            assertEquals(987654L, note?.pushedAt)
+        } finally {
+            migrated.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+}
