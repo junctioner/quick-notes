@@ -110,6 +110,44 @@ class NoteDatabaseIntegrationTest {
     }
 
     @Test
+    fun unarchivedDraftSurvivesDatabaseCloseAndReopen() = runBlocking {
+        val databaseName = "draft-recovery-test.db"
+        context.deleteDatabase(databaseName)
+
+        val firstDatabase = Room.databaseBuilder(
+            context,
+            QuickNotesDatabase::class.java,
+            databaseName
+        ).allowMainThreadQueries().build()
+        val firstRepository = NoteRepository(firstDatabase)
+
+        val first = firstRepository.addFragment("active-draft", "第一条灵感", 100L, null)
+        val second = firstRepository.addFragment("active-draft", "第二条灵感", 200L, null)
+        firstRepository.updateFragment(first.id, "修改后的第一条灵感", 300L, null)
+        firstRepository.reorderDraftFragments(listOf(second.id, first.id))
+        firstRepository.deleteDraftFragment(second.id)
+        firstDatabase.close()
+
+        val reopenedDatabase = Room.databaseBuilder(
+            context,
+            QuickNotesDatabase::class.java,
+            databaseName
+        ).allowMainThreadQueries().build()
+        try {
+            val recovered = reopenedDatabase.noteDao().getDraftFragments("active-draft")
+            assertEquals(1, recovered.size)
+            assertEquals(first.id, recovered.single().id)
+            assertEquals("修改后的第一条灵感", recovered.single().content)
+            assertEquals(1, recovered.single().sortOrder)
+            assertEquals(null, recovered.single().groupId)
+            assertEquals(0, reopenedDatabase.noteDao().observeCount().first())
+        } finally {
+            reopenedDatabase.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
     fun failedEmptyArchiveDoesNotCreateNoteOrConsumeDraft() = runBlocking {
         repository.addFragment("active-draft", "   ", 100L, null)
 
