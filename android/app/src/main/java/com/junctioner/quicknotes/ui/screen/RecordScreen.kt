@@ -44,11 +44,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.junctioner.quicknotes.viewmodel.NotesViewModel
 
-private val NoteBlue = Color(0xFF4D9BEF)
+private val NoteBlue = Color(0xFF397FCB)
 private val NoteInk = Color(0xFF303943)
 private val NoteMuted = Color(0xFF9AA3AD)
-private val NoteCanvas = Color(0xFFF8F9FB)
-private val NoteLine = Color(0xFFE9EDF2)
+private val NoteCanvas = Color(0xFFF4F7FB)
+private val NoteLine = Color(0xFFE4EBF3)
 
 @Composable
 fun RecordScreen(
@@ -120,9 +120,9 @@ fun RecordScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            shape = RoundedCornerShape(15.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -215,10 +215,17 @@ fun RecordScreen(
             },
             enabled = content.isNotBlank() && !isSaving,
             modifier = Modifier.fillMaxWidth().height(48.dp),
-            shape = RoundedCornerShape(9.dp),
+            shape = RoundedCornerShape(14.dp),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 2.dp,
+                pressedElevation = 0.dp,
+                disabledElevation = 0.dp
+            ),
             colors = ButtonDefaults.buttonColors(
                 containerColor = NoteBlue,
-                disabledContainerColor = Color(0xFFB8C8D8)
+                contentColor = Color.White,
+                disabledContainerColor = Color(0xFFDCE7F2),
+                disabledContentColor = Color(0xFF8799AC)
             )
         ) {
             if (isSaving) {
