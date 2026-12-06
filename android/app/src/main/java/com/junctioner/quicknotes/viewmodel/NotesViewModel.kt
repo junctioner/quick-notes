@@ -8,6 +8,7 @@ import com.junctioner.quicknotes.data.database.QuickNotesDatabase
 import com.junctioner.quicknotes.data.git.NoteExportService
 import com.junctioner.quicknotes.data.location.LocationCapture
 import com.junctioner.quicknotes.data.repository.NoteRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,6 +48,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 withContext(Dispatchers.IO) {
                     exportNote(note)
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 onError(error.message ?: "保存失败，请重试")
             }
@@ -64,6 +67,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun exportNote(note: NoteEntity) {
         val result = try {
             exportService.export(note)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             null
         }
