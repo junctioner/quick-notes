@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -145,8 +143,6 @@ fun RecordScreen(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(text = "现在", color = NoteMuted, fontSize = 12.sp)
                 }
 
                 OutlinedTextField(
@@ -175,68 +171,53 @@ fun RecordScreen(
                     )
                 )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                Button(
+                    onClick = {
+                        val fineGranted = context.checkSelfPermission(
+                            Manifest.permission.ACCESS_FINE_LOCATION
+                        ) == PackageManager.PERMISSION_GRANTED
+                        val coarseGranted = context.checkSelfPermission(
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (fineGranted || coarseGranted) {
+                            performSave()
+                        } else {
+                            locationPermissionLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                )
+                            )
+                        }
+                    },
+                    enabled = content.isNotBlank() && !isSaving,
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 2.dp,
+                        pressedElevation = 0.dp,
+                        disabledElevation = 0.dp
+                    ),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NoteBlue,
+                        contentColor = Color.White,
+                        disabledContainerColor = Color(0xFFDCE7F2),
+                        disabledContentColor = Color(0xFF8799AC)
+                    )
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LocationOn,
-                        contentDescription = null,
-                        tint = NoteMuted,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = "保存时记录时间与位置（可选）",
-                        color = NoteMuted,
-                        fontSize = 11.sp
-                    )
+                    if (isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(19.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("保存便签", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    }
                 }
             }
         }
 
-        Button(
-            onClick = {
-                val fineGranted = context.checkSelfPermission(
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-                val coarseGranted = context.checkSelfPermission(
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-                if (fineGranted || coarseGranted) {
-                    performSave()
-                } else {
-                    locationPermissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
-                }
-            },
-            enabled = content.isNotBlank() && !isSaving,
-            modifier = Modifier.fillMaxWidth().height(48.dp),
-            shape = RoundedCornerShape(14.dp),
-            elevation = ButtonDefaults.buttonElevation(
-                defaultElevation = 2.dp,
-                pressedElevation = 0.dp,
-                disabledElevation = 0.dp
-            ),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = NoteBlue,
-                contentColor = Color.White,
-                disabledContainerColor = Color(0xFFDCE7F2),
-                disabledContentColor = Color(0xFF8799AC)
-            )
-        ) {
-            if (isSaving) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(19.dp),
-                    color = Color.White,
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Text("保存便签", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            }
-        }
+
     }
 }
