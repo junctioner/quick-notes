@@ -113,17 +113,23 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                         repositoryUrl = credentials.repositoryUrl,
                         username = credentials.username,
                         token = credentials.token,
-                        branch = credentials.branch
+                        branch = credentials.branch,
+                        pendingNotes = pending
                     )
                 }
                 withContext(Dispatchers.IO) {
-                    repository.markPushed(
-                        ids = pending.map { it.id },
-                        pushedAt = result.pushedAt
-                    )
+                    if (result.pushedNoteIds.isNotEmpty()) {
+                        repository.markPushed(
+                            ids = result.pushedNoteIds,
+                            pushedAt = result.pushedAt
+                        )
+                    }
                 }
-                _pushStatus.value =
-                    "Push 成功：${pending.size} 条记录，分支 ${result.branch}"
+                _pushStatus.value = if (result.pushedNoteIds.isNotEmpty()) {
+                    "Push 成功：${result.pushedNoteIds.size} 条记录，分支 ${result.branch}"
+                } else {
+                    "分支 Push 成功，但该分支不包含待推送记录；请检查目标分支"
+                }
             } catch (error: Exception) {
                 _pushStatus.value = error.message ?: "Push 失败；本地记录未受影响"
             } finally {
