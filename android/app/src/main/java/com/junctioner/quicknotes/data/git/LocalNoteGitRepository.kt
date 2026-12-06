@@ -132,20 +132,21 @@ class LocalNoteGitRepository(context: Context) {
                 .firstOrNull()
                 ?: throw IllegalStateException("Gitee 未返回 Push 结果")
 
-            val rejected = pushResult.remoteUpdates.firstOrNull {
-                it.status != org.eclipse.jgit.transport.RemoteRefUpdate.Status.OK &&
-                    it.status != org.eclipse.jgit.transport.RemoteRefUpdate.Status.UP_TO_DATE
-            }
-            if (rejected != null) {
-                throw IllegalStateException(
-                    when (rejected.status) {
-                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD ->
-                            "远程分支存在本地没有的提交，已停止 Push；请先处理分支差异"
-                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NODELETE ->
-                            "远程仓库拒绝更新，未覆盖远程内容"
-                        else -> "Gitee Push 失败：${rejected.status}"
-                    }
-                )
+            val branchUpdate = pushResult.remoteUpdates.firstOrNull {
+                it.remoteName == localRef
+            } ?: throw IllegalStateException("Gitee 未返回目标分支的更新状态")
+
+            if (branchUpdate.status != org.eclipse.jgit.transport.RemoteRefUpdate.Status.OK &&
+                branchUpdate.status != org.eclipse.jgit.transport.RemoteRefUpdate.Status.UP_TO_DATE
+            ) {
+                val message = when (branchUpdate.status) {
+                    org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD ->
+                        "远程分支存在本地没有的提交，已停止 Push；请先处理分支差异"
+                    org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NODELETE ->
+                        "远程仓库拒绝更新，未覆盖远程内容"
+                    else -> "Gitee Push 失败：${branchUpdate.status}"
+                }
+                throw IllegalStateException(message)
             }
             GiteePushResult(
                 branch = branch,
