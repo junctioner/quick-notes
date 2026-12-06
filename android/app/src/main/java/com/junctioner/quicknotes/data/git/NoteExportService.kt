@@ -3,6 +3,7 @@ package com.junctioner.quicknotes.data.git
 import android.content.Context
 import com.junctioner.quicknotes.data.database.NoteEntity
 import com.junctioner.quicknotes.data.markdown.NoteMarkdownWriter
+import kotlinx.coroutines.CancellationException
 
 data class NoteExportResult(
     val markdownStatus: String,
@@ -22,6 +23,15 @@ class NoteExportService(context: Context) {
                 markdownStatus = "GENERATED",
                 gitStatus = "COMMITTED",
                 commitHash = commit.commitHash
+            )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: MarkdownFileWriteException) {
+            NoteExportResult(
+                markdownStatus = "ERROR",
+                gitStatus = "ERROR",
+                commitHash = null,
+                error = error.cause?.message ?: error.message
             )
         } catch (error: Exception) {
             NoteExportResult(
