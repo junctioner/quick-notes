@@ -35,7 +35,6 @@ import com.junctioner.quicknotes.viewmodel.NotesViewModel
 private val ListCanvas = Color(0xFFF8F9FB)
 private val ListInk = Color(0xFF303943)
 private val ListMuted = Color(0xFF9AA3AD)
-private val ListBlue = Color(0xFF4D9BEF)
 
 @Composable
 fun NoteListScreen(
@@ -100,28 +99,21 @@ private fun NoteListItem(note: NoteEntity, onClick: () -> Unit) {
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = formatDateTime(note.createdAt),
-                    color = ListMuted,
-                    fontSize = 11.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
                     text = note.title,
                     color = ListInk,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                Text(
+                    text = formatDateTime(note.createdAt),
+                    color = ListMuted,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
             }
-            Text(
-                text = note.content,
-                color = Color(0xFF606A75),
-                fontSize = 13.sp,
-                lineHeight = 20.sp,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 Icon(
                     imageVector = Icons.Outlined.LocationOn,
