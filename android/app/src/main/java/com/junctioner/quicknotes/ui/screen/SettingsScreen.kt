@@ -123,8 +123,11 @@ fun SettingsScreen(viewModel: NotesViewModel) {
         Text("最近成功 Push：$lastPushLabel")
         Button(
             onClick = { viewModel.pushToGitee() },
+            // Pending count is a runtime result, not a connection prerequisite. Keep Push
+            // clickable with a valid configuration so the ViewModel can explain when there
+            // are no committed notes waiting to be pushed.
             enabled = !isPushing && config.repositoryUrl.isNotBlank() &&
-                config.username.isNotBlank() && config.tokenConfigured && pendingCount > 0,
+                config.username.isNotBlank() && config.tokenConfigured,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(if (isPushing) "正在 Push…" else "批量 Push")

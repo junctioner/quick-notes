@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.junctioner.quicknotes.data.database.NoteEntity
+import com.junctioner.quicknotes.data.database.NoteFragmentEntity
 import com.junctioner.quicknotes.data.database.QuickNotesDatabase
 import com.junctioner.quicknotes.data.git.NoteExportService
 import com.junctioner.quicknotes.data.location.LocationCapture
@@ -17,12 +18,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.withContext
 
 class NotesViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = NoteRepository(
-        QuickNotesDatabase.getInstance(application).noteDao()
-    )
+    private val fragmentLocationJobs = mutableMapOf<String, Job>()
+    private val fragmentCreationJobs = mutableSetOf<Job>()
+    private val pendingFragmentContent = mutableMapOf<String, String>()
+    private val _isArchiving = MutableStateFlow(false)
+    val isArchiving = _isArchiving
+    private val database = QuickNotesDatabase.getInstance(application)
+    private val repository = NoteRepository(database)
     private val locationCapture = LocationCapture(application)
     private val exportService = NoteExportService(application)
     private val giteeSettingsStore = GiteeSettingsStore(application)
@@ -56,6 +64,175 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()
     )
+
+    companion object {
+        const val ACTIVE_DRAFT_KEY = "active-draft"
+    }
+
+    val draftFragments = repository.observeDraftFragments(ACTIVE_DRAFT_KEY).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
+    fun observeFragmentsByGroup(groupId: String): Flow<List<NoteFragmentEntity>> =
+        repository.observeFragmentsByGroup(groupId)
+
+    fun addFragment(initialContent: String = "", onError: (String) -> Unit = {}) {
+        if (_isArchiving.value) return
+        val creationJob = viewModelScope.launch {
+            try {
+                if (_isArchiving.value) return@launch
+                // Persist creation before starting optional location work. Archive waits for
+                // this short operation, but never waits for reverse geocoding.
+                val fragment = withContext(Dispatchers.IO) {
+                    repository.addFragment(
+                        draftKey = ACTIVE_DRAFT_KEY,
+                        content = initialContent,
+                        createdAt = System.currentTimeMillis(),
+                        location = null
+                    )
+                }
+                if (_isArchiving.value) return@launch
+                lateinit var locationJob: Job
+                locationJob = viewModelScope.launch {
+                    try {
+                        val location = locationCapture.capture()
+                        if (location != null && !_isArchiving.value) {
+                            withContext(Dispatchers.IO) {
+                                repository.updateFragmentCreatedLocation(fragment.id, location)
+                            }
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        onError(error.message ?: "记录创建地点失败")
+                    } finally {
+                        if (fragmentLocationJobs[fragment.id] === locationJob) {
+                            fragmentLocationJobs.remove(fragment.id)
+                        }
+                    }
+                }
+                fragmentLocationJobs[fragment.id] = locationJob
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onError(error.message ?: "添加内容块失败")
+            }
+        }
+        fragmentCreationJobs.add(creationJob)
+        creationJob.invokeOnCompletion { fragmentCreationJobs.remove(creationJob) }
+    }
+
+    fun updateFragment(
+        id: String,
+        content: String,
+        onError: (String) -> Unit = {}
+    ) {
+        if (_isArchiving.value) return
+        pendingFragmentContent[id] = content
+        fragmentLocationJobs[id]?.cancel()
+        lateinit var updateJob: Job
+        updateJob = viewModelScope.launch {
+            try {
+                val updatedAt = System.currentTimeMillis()
+                // Persist text immediately; location lookup runs only after typing pauses.
+                withContext(Dispatchers.IO) {
+                    repository.updateFragment(
+                        id = id,
+                        content = content,
+                        updatedAt = updatedAt,
+                        location = null
+                    )
+                }
+                delay(900)
+                val location = locationCapture.capture()
+                if (location != null && !updateJob.isCancelled) {
+                    withContext(Dispatchers.IO) {
+                        // Location has its own columns and can never replace newer text.
+                        repository.updateFragmentUpdatedLocation(id, location)
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onError(error.message ?: "内容自动保存失败")
+            } finally {
+                if (fragmentLocationJobs[id] === updateJob) {
+                    fragmentLocationJobs.remove(id)
+                }
+            }
+        }
+        fragmentLocationJobs[id] = updateJob
+    }
+
+    fun deleteDraftFragment(id: String, onError: (String) -> Unit = {}) {
+        if (_isArchiving.value) return
+        fragmentLocationJobs.remove(id)?.cancel()
+        pendingFragmentContent.remove(id)
+        viewModelScope.launch(Dispatchers.IO) {
+            if (_isArchiving.value) return@launch
+            try {
+                repository.deleteDraftFragment(id)
+            } catch (cancelled: CancellationException) {
+                onError(cancelled.message ?: "删除内容块失败")
+            } catch (error: Exception) {
+                onError(error.message ?: "删除内容块失败")
+            }
+        }
+    }
+
+    fun reorderDraftFragments(idsInOrder: List<String>) {
+        if (_isArchiving.value) return
+        viewModelScope.launch(Dispatchers.IO) {
+            if (_isArchiving.value) return@launch
+            repository.reorderDraftFragments(idsInOrder)
+        }
+    }
+
+    fun saveDraftAsGroup(onSaved: () -> Unit, onError: (String) -> Unit) {
+        if (_isArchiving.value) return
+        _isArchiving.value = true
+        viewModelScope.launch {
+            try {
+                // Flush the latest text values synchronously before archiving. This closes
+                // the race where the user taps Archive before an autosave coroutine finishes.
+                // Finish any in-flight INSERT before taking the archive snapshot. This
+                // prevents a just-added block from landing in the next draft after archive.
+                fragmentCreationJobs.toList().joinAll()
+                fragmentLocationJobs.values.forEach { it.cancel() }
+                fragmentLocationJobs.clear()
+                val latestContent = pendingFragmentContent.toMap()
+                withContext(Dispatchers.IO) {
+                    latestContent.forEach { (id, content) ->
+                        repository.updateFragment(
+                            id = id,
+                            content = content,
+                            updatedAt = System.currentTimeMillis(),
+                            location = null
+                        )
+                    }
+                }
+                val location = locationCapture.capture()
+                val note = withContext(Dispatchers.IO) {
+                    repository.saveDraftAsGroup(
+                        draftKey = ACTIVE_DRAFT_KEY,
+                        createdAt = System.currentTimeMillis(),
+                        location = location
+                    )
+                }
+                latestContent.keys.forEach { pendingFragmentContent.remove(it) }
+                onSaved()
+                withContext(Dispatchers.IO) { exportNote(note) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onError(error.message ?: "归档失败，草稿已保留，请重试")
+            } finally {
+                _isArchiving.value = false
+            }
+        }
+    }
 
     init {
         _giteeConfig.value = runCatching { giteeSettingsStore.loadConfig() }
@@ -188,7 +365,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun exportNote(note: NoteEntity) {
         val result = try {
-            exportService.export(note)
+            val fragments = withContext(Dispatchers.IO) { repository.getFragmentsByGroup(note.id) }
+            exportService.export(note, fragments)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

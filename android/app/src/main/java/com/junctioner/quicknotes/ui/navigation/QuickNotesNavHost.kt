@@ -6,9 +6,12 @@ import androidx.compose.material.icons.outlined.List
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Text
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -66,9 +69,21 @@ fun QuickNotesNavigationBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit
 ) {
-    NavigationBar {
+    NavigationBar(
+        modifier = Modifier.height(56.dp),
+        containerColor = Color.White,
+        contentColor = Color(0xFF397FCB),
+        tonalElevation = 0.dp
+    ) {
         NavigationBarItem(
             selected = currentRoute == NoteDestination.Record.route,
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = Color(0xFF397FCB),
+                selectedTextColor = Color(0xFF397FCB),
+                indicatorColor = Color(0xFFE8F2FC),
+                unselectedIconColor = Color(0xFF91A0B1),
+                unselectedTextColor = Color(0xFF91A0B1)
+            ),
             onClick = { onNavigate(NoteDestination.Record.route) },
             icon = {
                 Icon(
@@ -76,10 +91,18 @@ fun QuickNotesNavigationBar(
                     contentDescription = null
                 )
             },
-            label = { Text("记录") }
+            label = null,
+            alwaysShowLabel = false
         )
         NavigationBarItem(
             selected = currentRoute == NoteDestination.List.route,
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = Color(0xFF397FCB),
+                selectedTextColor = Color(0xFF397FCB),
+                indicatorColor = Color(0xFFE8F2FC),
+                unselectedIconColor = Color(0xFF91A0B1),
+                unselectedTextColor = Color(0xFF91A0B1)
+            ),
             onClick = { onNavigate(NoteDestination.List.route) },
             icon = {
                 Icon(
@@ -87,7 +110,8 @@ fun QuickNotesNavigationBar(
                     contentDescription = null
                 )
             },
-            label = { Text("列表") }
+            label = null,
+            alwaysShowLabel = false
         )
     }
 }

@@ -1,6 +1,7 @@
 package com.junctioner.quicknotes.data.markdown
 
 import com.junctioner.quicknotes.data.database.NoteEntity
+import com.junctioner.quicknotes.data.database.NoteFragmentEntity
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -18,7 +19,9 @@ object NoteMarkdownWriter {
         return "notes/$month/${note.id}.md"
     }
 
-    fun render(note: NoteEntity): String = buildString {
+    fun render(note: NoteEntity): String = render(note, emptyList())
+
+    fun render(note: NoteEntity, fragments: List<NoteFragmentEntity>): String = buildString {
         appendLine("---")
         appendLine("id: ${yamlString(note.id)}")
         appendLine("created_at: ${yamlString(Instant.ofEpochMilli(note.createdAt).toString())}")
@@ -27,9 +30,26 @@ object NoteMarkdownWriter {
         appendLine("address: ${note.address?.let(::yamlString) ?: "null"}")
         appendLine("---")
         appendLine()
-        append(note.content)
-        if (!note.content.endsWith("\n")) appendLine()
+        if (fragments.isEmpty()) {
+            append(note.content)
+            if (!note.content.endsWith("\n")) appendLine()
+        } else {
+            fragments.forEachIndexed { index, fragment ->
+                appendLine("## 内容块 ${index + 1}")
+                appendLine()
+                appendLine("<!-- created_at: ${Instant.ofEpochMilli(fragment.createdAt)} -->")
+                appendLine("<!-- updated_at: ${Instant.ofEpochMilli(fragment.updatedAt)} -->")
+                appendLine("<!-- created_location: ${yamlString(fragment.createdAddress ?: coordinateText(fragment.createdLatitude, fragment.createdLongitude))} -->")
+                appendLine("<!-- updated_location: ${yamlString(fragment.updatedAddress ?: coordinateText(fragment.updatedLatitude, fragment.updatedLongitude))} -->")
+                appendLine()
+                appendLine(fragment.content)
+                appendLine()
+            }
+        }
     }
+
+    private fun coordinateText(latitude: Double?, longitude: Double?): String =
+        if (latitude != null && longitude != null) "$latitude, $longitude" else "未记录"
 
     private fun yamlString(value: String): String = buildString {
         append('"')

@@ -1,6 +1,7 @@
 package com.junctioner.quicknotes.data
 
 import com.junctioner.quicknotes.data.database.NoteEntity
+import com.junctioner.quicknotes.data.database.NoteFragmentEntity
 import com.junctioner.quicknotes.data.markdown.NoteMarkdownWriter
 import com.junctioner.quicknotes.data.repository.NoteTitleGenerator
 import org.junit.Assert.assertEquals
@@ -58,6 +59,41 @@ class NoteMarkdownWriterTest {
         assertTrue(markdown.contains("latitude: null"))
         assertTrue(markdown.contains("longitude: null"))
         assertTrue(markdown.contains("address: null"))
+    }
+
+    @Test
+    fun rendersGroupFragmentsInOrderWithTheirOwnMetadata() {
+        val first = NoteFragmentEntity(
+            id = "fragment-1",
+            groupId = "group-1",
+            draftKey = "active-draft",
+            content = "第一块内容",
+            createdAt = 1_767_225_600_000L,
+            updatedAt = 1_767_225_700_000L,
+            createdAddress = "创建地点",
+            updatedAddress = "修改地点",
+            sortOrder = 0
+        )
+        val second = NoteFragmentEntity(
+            id = "fragment-2",
+            groupId = "group-1",
+            draftKey = "active-draft",
+            content = "第二块内容",
+            createdAt = 1_767_225_800_000L,
+            updatedAt = 1_767_225_900_000L,
+            sortOrder = 1
+        )
+
+        val markdown = NoteMarkdownWriter.render(
+            note(content = "合并正文"),
+            listOf(first, second)
+        )
+
+        assertTrue(markdown.indexOf("第一块内容") < markdown.indexOf("第二块内容"))
+        assertTrue(markdown.contains("created_location: \"创建地点\""))
+        assertTrue(markdown.contains("updated_location: \"修改地点\""))
+        assertTrue(markdown.contains("created_location: \"未记录\""))
+        assertTrue(!markdown.contains("合并正文"))
     }
 
     private fun note(

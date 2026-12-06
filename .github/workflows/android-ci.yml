@@ -12,6 +12,11 @@ on:
       - ".github/workflows/android-ci.yml"
   workflow_dispatch:
 
+# Cancel outdated runs for the same branch to avoid wasting runner time.
+concurrency:
+  group: android-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -73,6 +78,19 @@ jobs:
       - name: Run unit tests
         working-directory: android
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Run database instrumentation tests
+        if: ${{ github.event_name != 'push' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 900
+          working-directory: android
+          script: gradle :app:connectedDebugAndroidTest --no-daemon --stacktrace
 
       - name: Assemble signed debug APK
         if: ${{ env.SIGNING_KEYSTORE_BASE64 != '' && env.SIGNING_KEYSTORE_PASSWORD != '' && env.SIGNING_KEY_ALIAS != '' && env.SIGNING_KEY_PASSWORD != '' }}

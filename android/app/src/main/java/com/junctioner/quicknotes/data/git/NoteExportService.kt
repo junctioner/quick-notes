@@ -2,6 +2,7 @@ package com.junctioner.quicknotes.data.git
 
 import android.content.Context
 import com.junctioner.quicknotes.data.database.NoteEntity
+import com.junctioner.quicknotes.data.database.NoteFragmentEntity
 import com.junctioner.quicknotes.data.markdown.NoteMarkdownWriter
 import kotlinx.coroutines.CancellationException
 
@@ -25,8 +26,8 @@ class NoteExportService(context: Context) {
         repositoryUrl, username, token, branch, pendingNotes
     )
 
-    suspend fun export(note: NoteEntity): NoteExportResult {
-        val markdown = NoteMarkdownWriter.render(note)
+    suspend fun export(note: NoteEntity, fragments: List<NoteFragmentEntity> = emptyList()): NoteExportResult {
+        val markdown = NoteMarkdownWriter.render(note, fragments)
         return try {
             val commit = localGit.writeAndCommit(note, markdown)
             NoteExportResult(
