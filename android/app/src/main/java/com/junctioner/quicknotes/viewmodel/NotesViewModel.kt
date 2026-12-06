@@ -18,9 +18,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 class NotesViewModel(application: Application) : AndroidViewModel(application) {
+    private val fragmentLocationJobs = mutableMapOf<String, Job>()
     private val repository = NoteRepository(
         QuickNotesDatabase.getInstance(application).noteDao()
     )
@@ -96,16 +99,30 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         content: String,
         onError: (String) -> Unit = {}
     ) {
-        viewModelScope.launch {
+        fragmentLocationJobs[id]?.cancel()
+        fragmentLocationJobs[id] = viewModelScope.launch {
             try {
-                val location = locationCapture.capture()
+                val updatedAt = System.currentTimeMillis()
+                // Persist text immediately; location lookup runs only after typing pauses.
                 withContext(Dispatchers.IO) {
                     repository.updateFragment(
                         id = id,
                         content = content,
-                        updatedAt = System.currentTimeMillis(),
-                        location = location
+                        updatedAt = updatedAt,
+                        location = null
                     )
+                }
+                delay(900)
+                val location = locationCapture.capture()
+                if (location != null) {
+                    withContext(Dispatchers.IO) {
+                        repository.updateFragment(
+                            id = id,
+                            content = content,
+                            updatedAt = updatedAt,
+                            location = location
+                        )
+                    }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
