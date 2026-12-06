@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -28,6 +30,7 @@ fun SettingsScreen(viewModel: NotesViewModel) {
     val lastPushedAt by viewModel.lastPushedAt.collectAsState()
     val pushStatus by viewModel.pushStatus.collectAsState()
     val isPushing by viewModel.isPushing.collectAsState()
+    val saveVersion by viewModel.settingsSaveVersion.collectAsState()
 
     var repositoryUrl by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
@@ -39,11 +42,15 @@ fun SettingsScreen(viewModel: NotesViewModel) {
         username = config.username
         branch = config.branch
     }
+    LaunchedEffect(saveVersion) {
+        if (saveVersion > 0) token = ""
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
+            .padding(20.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text("Gitee 连接配置")
@@ -101,7 +108,6 @@ fun SettingsScreen(viewModel: NotesViewModel) {
                     branch = branch.ifBlank { "main" },
                     token = token
                 )
-                token = ""
             },
             modifier = Modifier.fillMaxWidth()
         ) {
