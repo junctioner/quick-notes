@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 
 class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private val fragmentLocationJobs = mutableMapOf<String, Job>()
+    private val pendingFragmentContent = mutableMapOf<String, String>()
     private val repository = NoteRepository(
         QuickNotesDatabase.getInstance(application).noteDao()
     )
@@ -99,6 +100,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         content: String,
         onError: (String) -> Unit = {}
     ) {
+        pendingFragmentContent[id] = content
         fragmentLocationJobs[id]?.cancel()
         fragmentLocationJobs[id] = viewModelScope.launch {
             try {
@@ -153,6 +155,21 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     fun saveDraftAsGroup(onSaved: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
             try {
+                // Flush the latest text values synchronously before archiving. This closes
+                // the race where the user taps Archive before an autosave coroutine finishes.
+                fragmentLocationJobs.values.forEach { it.cancel() }
+                fragmentLocationJobs.clear()
+                val latestContent = pendingFragmentContent.toMap()
+                withContext(Dispatchers.IO) {
+                    latestContent.forEach { (id, content) ->
+                        repository.updateFragment(
+                            id = id,
+                            content = content,
+                            updatedAt = System.currentTimeMillis(),
+                            location = null
+                        )
+                    }
+                }
                 val location = locationCapture.capture()
                 val note = withContext(Dispatchers.IO) {
                     repository.saveDraftAsGroup(
@@ -161,6 +178,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                         location = location
                     )
                 }
+                latestContent.keys.forEach { pendingFragmentContent.remove(it) }
                 onSaved()
                 withContext(Dispatchers.IO) { exportNote(note) }
             } catch (cancelled: CancellationException) {
