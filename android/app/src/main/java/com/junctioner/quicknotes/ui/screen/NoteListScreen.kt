@@ -95,31 +95,34 @@ private fun NoteListItem(note: NoteEntity, onClick: () -> Unit) {
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 15.dp, vertical = 13.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = note.title,
-                    color = ListInk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = formatDateTime(note.createdAt),
-                    color = ListMuted,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(start = 12.dp)
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            // 第一行：记录时间
+            Text(
+                text = formatDateTime(note.createdAt),
+                color = ListMuted,
+                fontSize = 11.sp
+            )
+
+            // 第二行：记录正文，不再用自动生成的标题替代内容
+            Text(
+                text = note.content,
+                color = ListInk,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // 第三行：优先显示地址，其次显示经纬度
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.LocationOn,
-                    contentDescription = null,
-                    tint = ListMuted,
-                    modifier = Modifier.padding(end = 1.dp)
+                    contentDescription = "位置",
+                    tint = ListMuted
                 )
                 Text(
                     text = location,
