@@ -33,6 +33,14 @@ class NoteRepository(
         return note
     }
 
+    val unpushedCount: Flow<Int> = noteDao.observeUnpushedCount()
+
+    suspend fun getUnpushedCommittedNotes(): List<NoteEntity> =
+        noteDao.getUnpushedCommittedNotes()
+
+    suspend fun markPushed(ids: List<String>, pushedAt: Long) =
+        noteDao.markPushed(ids, pushedAt)
+
     suspend fun getPendingExports(): List<NoteEntity> = noteDao.getPendingExports()
 
     suspend fun updateExportState(
