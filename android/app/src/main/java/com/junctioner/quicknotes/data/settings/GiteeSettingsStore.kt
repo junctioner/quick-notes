@@ -63,10 +63,12 @@ class GiteeSettingsStore(context: Context) {
 
     @Synchronized
     fun clearToken() {
-        preferences.edit()
-            .remove(KEY_TOKEN_IV)
-            .remove(KEY_TOKEN_CIPHER)
-            .commit()
+        check(
+            preferences.edit()
+                .remove(KEY_TOKEN_IV)
+                .remove(KEY_TOKEN_CIPHER)
+                .commit()
+        ) { "Token 清除失败" }
     }
 
     private fun encrypt(value: String): Pair<ByteArray, ByteArray> {
