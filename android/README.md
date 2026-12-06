@@ -5,7 +5,7 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 ## 当前实施状态
 
 - [x] M1：Android 工程骨架、Compose 主题、页面导航、三个基础页面
-- [ ] M2：Room 本地记录
+- [x] M2：Room 本地记录
 - [ ] M3：位置获取与地址转换
 - [ ] M4：Markdown 与本地 JGit Commit
 - [ ] M5：Gitee 配置与批量 Push
@@ -32,13 +32,24 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 gradle :app:assembleDebug
 ```
 
+## M2 实施内容
+
+- Room 2.8.5 + KSP 2.3.4；数据库文件位于应用私有目录 `quick-notes.db`。
+- `NoteEntity` 保存原文、自动标题、创建时间、位置预留字段，以及后续 Markdown/Git 同步状态字段。
+- `NoteRepository` 负责校验、生成 UUID、生成标题和写入 Room。
+- `NotesViewModel` 统一管理保存动作和列表 Flow；Composable 不直接访问数据库。
+- 保存成功后清空输入框并提示“已保存到本机”；失败时保留输入内容。
+- 列表按创建时间倒序，第一行标题 + 右对齐时间，第二行显示地址/坐标/“未记录位置”。
+- 点击列表项进入记录详情页，显示完整原文。
+- M2 不获取位置；坐标与地址在 M3 接入前为空，因此列表显示“未记录位置”。
+
 ## M1 页面说明
 
-- **记录**：启动默认页面，提供多行输入区域和保存入口。保存动作目前仅提示后续接入本地持久化。
+- **记录**：启动默认页面，提供多行输入区域和保存入口。保存动作已接入 M2 Room 本地持久化。
 - **列表**：显示空状态，后续接入 Room 数据。
 - **配置**：展示 Gitee 仓库、Token、分支和 Push 操作的 UI 占位，后续接入安全存储和 JGit。
 
-M1 不包含数据库、定位、Markdown 文件、Git 或网络同步实现。
+M2 已包含 Room 数据库；仍不包含定位、Markdown 文件、Git 或网络同步实现。
 
 ## 架构约定
 
