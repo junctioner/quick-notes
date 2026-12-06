@@ -6,6 +6,8 @@ import androidx.compose.material.icons.outlined.List
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -66,9 +68,20 @@ fun QuickNotesNavigationBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit
 ) {
-    NavigationBar {
+    NavigationBar(
+        containerColor = Color.White,
+        contentColor = Color(0xFF397FCB),
+        tonalElevation = 0.dp
+    ) {
         NavigationBarItem(
             selected = currentRoute == NoteDestination.Record.route,
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = Color(0xFF397FCB),
+                selectedTextColor = Color(0xFF397FCB),
+                indicatorColor = Color(0xFFE8F2FC),
+                unselectedIconColor = Color(0xFF91A0B1),
+                unselectedTextColor = Color(0xFF91A0B1)
+            ),
             onClick = { onNavigate(NoteDestination.Record.route) },
             icon = {
                 Icon(
@@ -80,6 +93,13 @@ fun QuickNotesNavigationBar(
         )
         NavigationBarItem(
             selected = currentRoute == NoteDestination.List.route,
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = Color(0xFF397FCB),
+                selectedTextColor = Color(0xFF397FCB),
+                indicatorColor = Color(0xFFE8F2FC),
+                unselectedIconColor = Color(0xFF91A0B1),
+                unselectedTextColor = Color(0xFF91A0B1)
+            ),
             onClick = { onNavigate(NoteDestination.List.route) },
             icon = {
                 Icon(
