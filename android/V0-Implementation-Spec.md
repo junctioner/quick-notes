@@ -204,4 +204,4 @@ M6 已补充以下代码与工程配置：
 4. 新增 GitHub Actions Android CI，在 JDK 17 + Gradle 9.6.0 + Android SDK Platform 37 环境中运行 :app:testDebugUnitTest 和 :app:assembleDebug，并上传 Debug APK 构建产物。
 5. API 26 兼容性已进行源码级检查；仍需在 API 26 模拟器或实体设备完成安装、定位权限和本地 Git 实测。
 
-**尚未完成的验收：**当前执行环境没有 Android SDK 和 Gradle，未能实际执行 Gradle Sync、单元测试或 APK 构建。首次 CI 结果尚待 GitHub Actions 执行确认。Debug APK 不是正式签名发布包；正式 Release 需要用户自行配置签名密钥，且密钥不得提交到 Git。
+**尚未完成的验收：**当前执行环境没有 Android SDK 和 Gradle，未能实际执行 Gradle Sync、单元测试或 APK 构建。首次 CI 暴露 Compose 1.13.0 要求 compileSdk 37.1、而工程使用 API 37.0 的版本不匹配；已将 Compose BOM 降至 2026.09.00（Compose 1.12.x，要求 compileSdk 37），并重新触发 CI 验证。Debug APK 不是正式签名发布包；正式 Release 需要用户自行配置签名密钥，且密钥不得提交到 Git。
