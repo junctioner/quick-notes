@@ -145,6 +145,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (error: LinkageError) {
+                _pushStatus.value = "Git 运行环境不兼容：${error.message ?: error.javaClass.simpleName}"
             } catch (error: Exception) {
                 _pushStatus.value = error.message ?: "Push 失败；本地记录未受影响"
             } finally {
