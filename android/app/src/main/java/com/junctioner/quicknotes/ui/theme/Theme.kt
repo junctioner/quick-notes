@@ -5,11 +5,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
     primary = BluePrimary,
+    onPrimary = Color.White,
     secondary = BlueSecondary,
-    tertiary = BlueTertiary
+    tertiary = BlueTertiary,
+    background = Color(0xFFF4F7FF),
+    surface = Color.White,
+    onSurface = Color(0xFF19365F)
 )
 
 private val DarkColors = darkColorScheme(
