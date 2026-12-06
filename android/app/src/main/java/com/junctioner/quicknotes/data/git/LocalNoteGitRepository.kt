@@ -141,8 +141,7 @@ class LocalNoteGitRepository(context: Context) {
                     when (rejected.status) {
                         org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD ->
                             "远程分支存在本地没有的提交，已停止 Push；请先处理分支差异"
-                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NODELETE,
-                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED ->
+                        org.eclipse.jgit.transport.RemoteRefUpdate.Status.REJECTED_NODELETE ->
                             "远程仓库拒绝更新，未覆盖远程内容"
                         else -> "Gitee Push 失败：${rejected.status}"
                     }
