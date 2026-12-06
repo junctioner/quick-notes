@@ -6,56 +6,117 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.junctioner.quicknotes.viewmodel.NotesViewModel
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(viewModel: NotesViewModel) {
+    val config by viewModel.giteeConfig.collectAsState()
+    val pendingCount by viewModel.unpushedCount.collectAsState()
+    val pushStatus by viewModel.pushStatus.collectAsState()
+    val isPushing by viewModel.isPushing.collectAsState()
+
+    var repositoryUrl by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var branch by remember { mutableStateOf("main") }
+    var token by remember { mutableStateOf("") }
+
+    LaunchedEffect(config) {
+        repositoryUrl = config.repositoryUrl
+        username = config.username
+        branch = config.branch
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text("Gitee 连接配置")
         OutlinedTextField(
-            value = "",
-            onValueChange = {},
+            value = repositoryUrl,
+            onValueChange = { repositoryUrl = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("仓库 HTTPS 地址") },
             placeholder = { Text("https://gitee.com/用户名/仓库名.git") },
-            enabled = false,
             singleLine = true
         )
         OutlinedTextField(
-            value = "",
-            onValueChange = {},
+            value = username,
+            onValueChange = { username = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Gitee 用户名") },
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = token,
+            onValueChange = { token = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("访问 Token") },
+            placeholder = {
+                Text(if (config.tokenConfigured) "已保存 Token；留空则保持不变" else "输入 Gitee 个人访问令牌")
+            },
             visualTransformation = PasswordVisualTransformation(),
-            enabled = false,
             singleLine = true
         )
+        if (config.tokenConfigured) {
+            Text("Token 已使用 Android Keystore 加密保存")
+            OutlinedButton(
+                onClick = {
+                    viewModel.clearGiteeToken()
+                    token = ""
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("清除已保存 Token")
+            }
+        }
         OutlinedTextField(
-            value = "main",
-            onValueChange = {},
+            value = branch,
+            onValueChange = { branch = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("目标分支") },
-            enabled = false,
+            placeholder = { Text("main") },
             singleLine = true
         )
-        Text("本地待推送：—")
         Button(
-            onClick = {},
-            enabled = false,
+            onClick = {
+                viewModel.saveGiteeSettings(
+                    repositoryUrl = repositoryUrl,
+                    username = username,
+                    branch = branch.ifBlank { "main" },
+                    token = token
+                )
+                token = ""
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("批量 Push（M5 接入）")
+            Text("保存配置")
         }
-        Text("配置保存和远程同步将在后续阶段实现。")
+
+        Text("本地待推送：$pendingCount 条")
+        Button(
+            onClick = { viewModel.pushToGitee() },
+            enabled = !isPushing && config.repositoryUrl.isNotBlank() &&
+                config.username.isNotBlank() && config.tokenConfigured && pendingCount > 0,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (isPushing) "正在 Push…" else "批量 Push")
+        }
+        Text(pushStatus)
+        Text("Push 仅上传已 Commit 的记录；远程分支有冲突时会停止，不会强制覆盖。")
     }
 }
