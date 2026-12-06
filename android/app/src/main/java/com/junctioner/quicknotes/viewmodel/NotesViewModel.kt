@@ -302,7 +302,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun exportNote(note: NoteEntity) {
         val result = try {
-            exportService.export(note)
+            val fragments = withContext(Dispatchers.IO) { repository.getFragmentsByGroup(note.id) }
+            exportService.export(note, fragments)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
