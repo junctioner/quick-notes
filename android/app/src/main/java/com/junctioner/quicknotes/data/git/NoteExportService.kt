@@ -43,6 +43,15 @@ class NoteExportService(context: Context) {
                 commitHash = null,
                 error = error.cause?.message ?: error.message
             )
+        } catch (error: LinkageError) {
+            // Keep runtime/library incompatibilities from crashing the app or
+            // the startup retry coroutine. The Room note remains authoritative.
+            NoteExportResult(
+                markdownStatus = "GENERATED",
+                gitStatus = "ERROR",
+                commitHash = null,
+                error = "本地 Git 运行环境不兼容：${error.message ?: error.javaClass.simpleName}"
+            )
         } catch (error: Exception) {
             NoteExportResult(
                 markdownStatus = "GENERATED",
