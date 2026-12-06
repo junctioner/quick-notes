@@ -90,6 +90,7 @@ class NoteRepository(
                 longitude = location?.longitude,
                 address = location?.address
             )
+            noteDao.deleteBlankDraftFragments(draftKey)
             noteDao.insert(note)
             noteDao.assignDraftFragmentsToGroup(draftKey, note.id)
             note
