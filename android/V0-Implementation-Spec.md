@@ -1,60 +1,173 @@
-# quick-notes Android
+# quick-notes V0 工程实施规范
 
-Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Android 8.0（API 26）。
+> 本文档是 quick-notes V0 Android 原生版本的实施基线。V0 以快速记录、本地优先和可控的 Git/Gitee 同步为核心。
 
-## 当前实施状态
+## 1. 已确认的工程决策
 
-- [x] M1：Android 工程骨架、Compose 主题、页面导航、三个基础页面
-- [x] M2：Room 本地记录
-- [ ] M3：位置获取与地址转换
-- [ ] M4：Markdown 与本地 JGit Commit
-- [ ] M5：Gitee 配置与批量 Push
-- [ ] M6：测试、兼容性验证与发布
+| 项目 | 决策 |
+|---|---|
+| 平台 | Android 原生，V0 不做 Windows |
+| 语言 | Kotlin |
+| UI | Jetpack Compose + Material 3 |
+| 最低系统 | Android 8.0，API 26 |
+| 编译 / Target SDK | API 37 |
+| JDK | 17 |
+| 架构 | MVVM + Repository + UseCase |
+| 数据库 | Room / SQLite |
+| 记录文件 | 每条记录一个 Markdown 文件 |
+| 本地 Git | JGit |
+| 远程仓库 | Gitee，HTTPS + Token |
+| Gitee 初始状态 | 已创建、空仓库 |
+| 定位 | 保存时尝试获取一次；失败仍允许保存 |
+| 同步 | 用户手动批量 Push |
+| 账号 | V0 不需要 |
 
-## 工程参数
+## 2. V0 产品范围
 
-- Application ID / Namespace：`com.junctioner.quicknotes`
-- Minimum SDK：26
-- Compile / Target SDK：37
-- Android Gradle Plugin：9.4.0
-- Gradle：9.6.0
-- Kotlin / Compose Compiler Plugin：2.5.0
-- JDK：17
-- Compose BOM：2026.11.01
+### 记录页面
+- 启动应用默认进入记录页面。
+- 页面打开即可输入多行文本。
+- 保存时记录创建时间，并尝试获取经纬度。
+- 定位权限拒绝、定位超时或定位失败均不阻止保存。
+- 数据库保存成功后清空输入框。
 
-## 打开项目
+### 列表页面
+- 按创建时间倒序显示。
+- 第一行左侧显示精简标题，右侧显示右对齐时间。
+- 第二行优先显示地址；地址不可用时显示经纬度；没有位置时显示“未记录位置”。
+- 点击记录可以查看完整内容。
 
-使用 Android Studio 打开本目录（`android/`），安装 Android SDK Platform 37 并使用 JDK 17，然后执行 Gradle Sync。
+### 配置页面
+- 配置 Gitee HTTPS 仓库地址、访问 Token 和目标分支（默认 main）。
+- 显示待 Push 数量、最近成功 Push 时间和同步结果。
+- 提供手动批量 Push。
 
-命令行构建需要本机安装 Gradle 9.6.0：
+### V0 不包含
+账号登录、云端实时同步、图片/音视频、标签分类、AI、复杂搜索、多人共享、定时 Push、Windows 客户端和多仓库同步。
 
-```bash
-gradle :app:assembleDebug
-```
+## 3. 工程结构
 
-## M2 实施内容
+采用单 Android App Module，按包分层：
 
-- Room 2.8.5 + KSP 2.3.4；数据库文件位于应用私有目录 `quick-notes.db`。
-- `NoteEntity` 保存原文、自动标题、创建时间、位置预留字段，以及后续 Markdown/Git 同步状态字段。
-- `NoteRepository` 负责校验、生成 UUID、生成标题和写入 Room。
-- `NotesViewModel` 统一管理保存动作和列表 Flow；Composable 不直接访问数据库。
-- 保存成功后清空输入框并提示“已保存到本机”；失败时保留输入内容。
-- 列表按创建时间倒序，第一行标题 + 右对齐时间，第二行显示地址/坐标/“未记录位置”。
-- 点击列表项进入记录详情页，显示完整原文。
-- M2 不获取位置；坐标与地址在 M3 接入前为空，因此列表显示“未记录位置”。
+- `ui/`：Compose 页面、组件、导航和主题。
+- `viewmodel/`：页面状态管理。
+- `domain/`：领域模型和业务用例。
+- `data/database/`：Room 数据库和 DAO。
+- `data/repository/`：Repository 实现。
+- `data/location/`：Android LocationManager 和 Geocoder。
+- `data/markdown/`：Markdown 文件生成。
+- `data/git/`：JGit 本地仓库、Commit 和 Push。
+- `data/settings/`：DataStore 与 Token 安全存储。
+- `di/`：依赖组装。
 
-## M1 页面说明
+Composable 不直接执行数据库、定位或 Git 操作。
 
-- **记录**：启动默认页面，提供多行输入区域和保存入口。保存动作已接入 M2 Room 本地持久化。
-- **列表**：显示空状态，后续接入 Room 数据。
-- **配置**：展示 Gitee 仓库、Token、分支和 Push 操作的 UI 占位，后续接入安全存储和 JGit。
+## 4. 数据模型基线
 
-M2 已包含 Room 数据库；仍不包含定位、Markdown 文件、Git 或网络同步实现。
+Note 至少包含：
 
-## 架构约定
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | String | UUID 主键 |
+| content | String | 完整原文 |
+| title | String | 列表展示标题 |
+| createdAt | Long | UTC Unix 毫秒 |
+| latitude | Double? | 纬度 |
+| longitude | Double? | 经度 |
+| address | String? | 反向解析地址 |
+| markdownStatus | Enum | PENDING / GENERATED / ERROR |
+| gitStatus | Enum | PENDING / COMMITTED / ERROR |
+| commitHash | String? | 对应 Commit SHA |
+| pushedAt | Long? | 成功 Push 时间 |
+| lastError | String? | 最近错误信息 |
 
-UI 使用 Jetpack Compose；页面入口通过 Navigation Compose 管理。后续业务状态由 ViewModel 管理，数据访问统一放在 Repository 层。不要在 Composable 中直接执行数据库、定位或 Git 操作。
+Room 是记录数据的权威来源；Markdown 是可读和迁移载体；Git 是版本管理及同步机制。数据库与 Git 不构成同一个原子事务。
 
-## 版本说明
+## 5. 保存流程和可靠性
 
-仓库原有规划文档记录过 Flutter/Windows 方向。当前已确认的 quick-notes V0 决策改为 Android 原生 Kotlin + Jetpack Compose；本目录是 V0 Android 实施入口。原有产品资料继续保留，后续如需更新总览文档再单独调整。
+1. 校验内容非空。
+2. 用户点击保存时立即记录创建时间。
+3. 尝试获取本次位置，定位等待上限 8 秒；不申请后台定位。
+4. 将记录写入 Room。
+5. Room 写入成功即视为用户保存成功，可以清空输入框。
+6. 生成 Markdown 文件。
+7. Git Add 并为该记录创建独立 Commit。
+8. 更新 Markdown / Git 状态和 Commit SHA。
+
+Room 写入失败时提示用户且不清空输入。Markdown 或 Git 失败时保留 Room 数据，标记待处理，下次启动或用户重试时补偿。Git 操作必须串行化，并在重试前检查文件和提交历史，避免重复 Commit。
+
+标题使用确定性规则：取第一段非空内容，去除明显 Markdown 标记，最多 30 个字符并在截断时加省略号。原文不得因标题处理而改变。
+
+## 6. Markdown 与本地仓库
+
+文件路径：
+
+`notes/YYYY/MM/<UUID>.md`
+
+文件包含 id、ISO 8601 创建时间、经纬度、地址和完整正文。空坐标或地址写为 null。文件先写临时文件，再原子替换。
+
+本地 Git 仓库位于应用私有目录。默认分支为 `main`，远程名为 `origin`。每条记录单独 Commit，例如：
+
+`Add note: 2026-12-06 12:30`
+
+不得将数据库文件、Token、日志或临时文件提交到 Git。
+
+## 7. 定位和地址转换
+
+- 使用 Android 原生 LocationManager，不依赖 Google Play Services。
+- 仅在保存时尝试获取一次位置。
+- 仅申请前台定位权限，不申请后台定位权限。
+- 同时声明精确位置和大致位置权限，兼容用户仅授权大致位置的情况。
+- 用户首次保存时请求权限；拒绝权限仍然保存，位置为空。
+- 精确权限下尝试 GPS 和网络 provider；仅有大致位置权限时使用网络 provider。
+- 单次定位最多等待 8 秒；超时、provider 不可用或权限异常均返回无位置。
+- 定位成功后使用系统 Geocoder 反向解析地址；解析失败保留经纬度。
+- 列表显示优先级：地址 > 经纬度 > 未记录位置。
+- 时间戳在用户点击保存时生成，不因定位等待而改变。
+
+## 8. Gitee 配置与同步
+
+- 用户提供 Gitee 仓库 HTTPS URL、Token 和目标分支。
+- Token 使用 Android Keystore 管理的密钥加密后保存；不写入普通配置表、Markdown、Git remote URL 或日志。
+- 首次 Push 面向空仓库：创建本地 main 分支和记录 Commit 后，将 main 推送到 origin/main。
+- 后续 Push 只推送已经 Commit 的数据。
+- Push 成功后更新相关记录的 pushedAt。
+- 网络失败保留本地 Commit，可重试。
+- 发现远程存在本地未知提交或分支分歧时停止 Push，提示用户处理。
+- 禁止 Force Push、自动 Reset 和静默覆盖远程内容。
+
+## 9. Android 权限
+
+V0 需要：
+- ACCESS_FINE_LOCATION：运行时申请精确位置。
+- ACCESS_COARSE_LOCATION：运行时申请大致位置。
+- INTERNET：Gitee HTTPS 通信，Manifest 声明。
+
+不需要后台定位权限。网络状态权限按实际实现决定是否添加。
+
+## 10. 开发里程碑
+
+- [x] M1：Android 工程骨架、Compose 主题、导航和三个页面。
+- [x] M2：Room、保存、读取、列表和详情。
+- [x] M3：定位权限、LocationManager、超时和 Geocoder。
+- M4：Markdown、JGit 初始化、每条记录 Commit 和失败恢复。
+- M5：Token 安全存储、Gitee 配置、首次 Push 和批量 Push。
+- M6：异常测试、API 26 兼容性验证、APK 构建和发布。
+
+每个里程碑都必须能够独立编译，并完成对应验收。
+
+## 11. M3 当前实现状态
+
+M3 已在 Manifest 中声明精确与大致位置权限，不申请后台定位。保存按钮在未授权时发起运行时权限请求；用户拒绝后仍继续保存。\`LocationCapture\` 使用原生 \`LocationManager\` 尝试一次前台定位，最多等待 8 秒；精确权限下尝试 GPS 和网络 provider，大致位置权限下使用网络 provider。定位成功后调用系统 \`Geocoder\` 反向解析地址。任何定位或地址解析异常均降级为坐标或无位置，不阻止 Room 保存。创建时间在用户点击保存时生成，避免 8 秒等待影响时间戳。
+
+M3 尚未在 Android Studio / 实机环境中完成编译和定位验收；不同设备的网络定位 provider 与 Geocoder 后端可用性可能不同。
+
+## 12. M2 当前实现状态
+
+M2 已实现 Room 数据库、NoteEntity、DAO、Repository、ViewModel、记录保存、时间倒序列表和记录详情。标题按首个非空行生成，去除常见 Markdown 标记后最多 30 个字符。数据库是本阶段唯一持久化来源，Markdown 与 Git 状态字段仅作为后续阶段预留。
+
+M2 尚未完成 Android Studio / Gradle 实际构建验证；合并前需执行 Gradle Sync 与 `:app:assembleDebug`。
+
+## 13. M1 当前实现边界
+
+M1 交付 Kotlin + Compose 工程骨架、Gradle 配置、主题、导航和三个基础页面。M2 已将保存和列表接入 Room；M3 已接入前台定位与地址转换；Markdown、Git 和 Push 仍未实现。
