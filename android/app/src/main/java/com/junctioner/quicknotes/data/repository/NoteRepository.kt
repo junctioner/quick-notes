@@ -23,7 +23,7 @@ class NoteRepository(
         val note = NoteEntity(
             id = UUID.randomUUID().toString(),
             content = content,
-            title = createTitle(content),
+            title = NoteTitleGenerator.create(content),
             createdAt = createdAt,
             latitude = location?.latitude,
             longitude = location?.longitude,
@@ -54,22 +54,4 @@ class NoteRepository(
         id, markdownStatus, gitStatus, commitHash, lastError
     )
 
-    private fun createTitle(content: String): String {
-        val firstLine = content.lineSequence()
-            .map { it.trim() }
-            .firstOrNull { it.isNotEmpty() }
-            .orEmpty()
-
-        val cleaned = firstLine
-            .replace(Regex("^#{1,6}\\s*"), "")
-            .replace(Regex("^[>*+\\-]\\s*"), "")
-            .replace("**", "")
-            .replace("__", "")
-            .replace("*", "")
-            .replace("_", "")
-            .trim()
-
-        val title = cleaned.ifBlank { firstLine }
-        return if (title.length > 30) title.take(30).trimEnd() + "…" else title
-    }
 }
