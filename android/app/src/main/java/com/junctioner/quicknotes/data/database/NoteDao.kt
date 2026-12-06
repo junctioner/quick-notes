@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -44,6 +45,15 @@ interface NoteDao {
 
     @Query("UPDATE note_fragments SET groupId = :groupId WHERE draftKey = :draftKey AND groupId IS NULL")
     suspend fun assignDraftFragmentsToGroup(draftKey: String, groupId: String)
+
+    @Transaction
+    suspend fun insertNoteAndAssignDraftFragments(
+        note: NoteEntity,
+        draftKey: String
+    ) {
+        insert(note)
+        assignDraftFragmentsToGroup(draftKey, note.id)
+    }
 
     @Query("UPDATE note_fragments SET sortOrder = :sortOrder WHERE id = :id")
     suspend fun updateFragmentOrder(id: String, sortOrder: Int)
