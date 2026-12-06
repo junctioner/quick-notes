@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.Card
@@ -151,6 +153,46 @@ fun RecordScreen(
                                 fontSize = 11.sp,
                                 modifier = Modifier.weight(1f)
                             )
+                            IconButton(
+                                onClick = {
+                                    if (index > 0) {
+                                        val reordered = fragments.map { it.id }.toMutableList()
+                                        val previous = reordered[index - 1]
+                                        reordered[index - 1] = reordered[index]
+                                        reordered[index] = previous
+                                        viewModel.reorderDraftFragments(reordered)
+                                    }
+                                },
+                                enabled = index > 0,
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.ArrowUpward,
+                                    contentDescription = "上移内容块",
+                                    tint = if (index > 0) NoteMuted else NoteLine,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    if (index < fragments.lastIndex) {
+                                        val reordered = fragments.map { it.id }.toMutableList()
+                                        val next = reordered[index + 1]
+                                        reordered[index + 1] = reordered[index]
+                                        reordered[index] = next
+                                        viewModel.reorderDraftFragments(reordered)
+                                    }
+                                },
+                                enabled = index < fragments.lastIndex,
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.ArrowDownward,
+                                    contentDescription = "下移内容块",
+                                    tint = if (index < fragments.lastIndex) NoteMuted else NoteLine,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
                             IconButton(
                                 onClick = { viewModel.deleteDraftFragment(fragment.id) },
                                 modifier = Modifier.size(32.dp)
