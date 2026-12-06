@@ -2,6 +2,7 @@ package com.junctioner.quicknotes.data.repository
 
 import com.junctioner.quicknotes.data.database.NoteDao
 import com.junctioner.quicknotes.data.database.NoteEntity
+import com.junctioner.quicknotes.data.location.LocationSnapshot
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
@@ -12,15 +13,21 @@ class NoteRepository(
 
     fun observeNote(id: String): Flow<NoteEntity?> = noteDao.observeById(id)
 
-    suspend fun save(content: String): NoteEntity {
+    suspend fun save(
+        content: String,
+        createdAt: Long,
+        location: LocationSnapshot?
+    ): NoteEntity {
         require(content.isNotBlank()) { "记录内容不能为空" }
 
-        val now = System.currentTimeMillis()
         val note = NoteEntity(
             id = UUID.randomUUID().toString(),
             content = content,
             title = createTitle(content),
-            createdAt = now
+            createdAt = createdAt,
+            latitude = location?.latitude,
+            longitude = location?.longitude,
+            address = location?.address
         )
         noteDao.insert(note)
         return note
