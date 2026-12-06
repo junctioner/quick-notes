@@ -19,4 +19,23 @@ interface NoteDao {
 
     @Query("SELECT COUNT(*) FROM notes")
     fun observeCount(): Flow<Int>
+
+    @Query("SELECT * FROM notes WHERE markdownStatus != 'GENERATED' OR gitStatus != 'COMMITTED' ORDER BY createdAt ASC")
+    suspend fun getPendingExports(): List<NoteEntity>
+
+    @Query("""
+        UPDATE notes
+        SET markdownStatus = :markdownStatus,
+            gitStatus = :gitStatus,
+            commitHash = :commitHash,
+            lastError = :lastError
+        WHERE id = :id
+    """)
+    suspend fun updateExportState(
+        id: String,
+        markdownStatus: String,
+        gitStatus: String,
+        commitHash: String?,
+        lastError: String?
+    )
 }
