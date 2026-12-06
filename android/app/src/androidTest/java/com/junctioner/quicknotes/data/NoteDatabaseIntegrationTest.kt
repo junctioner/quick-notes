@@ -6,11 +6,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.junctioner.quicknotes.data.database.QuickNotesDatabase
 import com.junctioner.quicknotes.data.repository.NoteRepository
+import com.junctioner.quicknotes.data.location.LocationSnapshot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,6 +54,32 @@ class NoteDatabaseIntegrationTest {
         assertEquals(emptyList<com.junctioner.quicknotes.data.database.NoteFragmentEntity>(), remainingDraft)
         assertEquals(listOf(note.id, note.id), grouped.map { it.groupId })
         assertEquals(note.content, grouped.joinToString("\n\n") { it.content })
+    }
+
+    @Test
+    fun locationEnrichmentNeverOverwritesFragmentText() = runBlocking {
+        val fragment = repository.addFragment("active-draft", "初始内容", 100L, null)
+        repository.updateFragment(fragment.id, "用户最新输入", 200L, null)
+
+        repository.updateFragmentCreatedLocation(
+            fragment.id,
+            LocationSnapshot(31.2, 121.5, "创建地点")
+        )
+        var stored = database.noteDao().getDraftFragments("active-draft").single()
+        assertEquals("用户最新输入", stored.content)
+        assertEquals(31.2, stored.createdLatitude!!, 0.000001)
+        assertEquals("创建地点", stored.createdAddress)
+        assertNull(stored.updatedLatitude)
+
+        repository.updateFragmentUpdatedLocation(
+            fragment.id,
+            LocationSnapshot(31.3, 121.6, "修改地点")
+        )
+        stored = database.noteDao().getDraftFragments("active-draft").single()
+        assertEquals("用户最新输入", stored.content)
+        assertEquals(31.2, stored.createdLatitude!!, 0.000001)
+        assertEquals(31.3, stored.updatedLatitude!!, 0.000001)
+        assertEquals("修改地点", stored.updatedAddress)
     }
 
     @Test
