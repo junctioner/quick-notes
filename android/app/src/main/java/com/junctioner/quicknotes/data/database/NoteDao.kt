@@ -43,6 +43,9 @@ interface NoteDao {
     @Query("DELETE FROM note_fragments WHERE id = :id AND groupId IS NULL")
     suspend fun deleteDraftFragment(id: String)
 
+    @Query("DELETE FROM note_fragments WHERE draftKey = :draftKey AND groupId IS NULL AND TRIM(content) = ''")
+    suspend fun deleteBlankDraftFragments(draftKey: String)
+
     @Query("UPDATE note_fragments SET groupId = :groupId WHERE draftKey = :draftKey AND groupId IS NULL")
     suspend fun assignDraftFragmentsToGroup(draftKey: String, groupId: String)
 
