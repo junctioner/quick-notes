@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,10 +16,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.junctioner.quicknotes.viewmodel.NotesViewModel
 
 @Composable
-fun RecordScreen(onSave: () -> Unit) {
+fun RecordScreen(
+    viewModel: NotesViewModel,
+    onSaved: () -> Unit,
+    onError: (String) -> Unit
+) {
     var content by rememberSaveable { mutableStateOf("") }
+    var isSaving by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -38,11 +45,29 @@ fun RecordScreen(onSave: () -> Unit) {
         )
 
         Button(
-            onClick = onSave,
-            enabled = content.isNotBlank(),
+            onClick = {
+                isSaving = true
+                viewModel.save(
+                    content = content,
+                    onSaved = {
+                        content = ""
+                        isSaving = false
+                        onSaved()
+                    },
+                    onError = { message ->
+                        isSaving = false
+                        onError(message)
+                    }
+                )
+            },
+            enabled = content.isNotBlank() && !isSaving,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("保存")
+            if (isSaving) {
+                CircularProgressIndicator()
+            } else {
+                Text("保存")
+            }
         }
     }
 }
