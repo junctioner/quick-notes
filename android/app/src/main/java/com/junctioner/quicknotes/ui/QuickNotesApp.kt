@@ -41,47 +41,49 @@ fun QuickNotesApp() {
     )
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val isMainTab = currentRoute == NoteDestination.Record.route ||
-        currentRoute == NoteDestination.List.route
+    val isRecordPage = currentRoute == NoteDestination.Record.route
+    val isMainTab = isRecordPage || currentRoute == NoteDestination.List.route
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        when (currentRoute) {
-                            NoteDestination.List.route -> "记录列表"
-                            NoteDestination.Settings.route -> "配置"
-                            NoteDestination.Detail.route -> "记录详情"
-                            else -> "随手记"
-                        }
-                    )
-                },
-                navigationIcon = {
-                    if (currentRoute == NoteDestination.Detail.route) {
-                        IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(
-                                imageVector = Icons.Outlined.ArrowBack,
-                                contentDescription = "返回列表"
-                            )
-                        }
-                    }
-                },
-                actions = {
-                    if (isMainTab) {
-                        IconButton(
-                            onClick = {
-                                navController.navigate(NoteDestination.Settings.route)
+            if (!isRecordPage) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            when (currentRoute) {
+                                NoteDestination.List.route -> "记录列表"
+                                NoteDestination.Settings.route -> "配置"
+                                NoteDestination.Detail.route -> "记录详情"
+                                else -> "随手记"
                             }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Settings,
-                                contentDescription = "打开配置"
-                            )
+                        )
+                    },
+                    navigationIcon = {
+                        if (currentRoute == NoteDestination.Detail.route) {
+                            IconButton(onClick = { navController.popBackStack() }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.ArrowBack,
+                                    contentDescription = "返回列表"
+                                )
+                            }
+                        }
+                    },
+                    actions = {
+                        if (isMainTab) {
+                            IconButton(
+                                onClick = {
+                                    navController.navigate(NoteDestination.Settings.route)
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Settings,
+                                    contentDescription = "打开配置"
+                                )
+                            }
                         }
                     }
-                }
-            )
+                )
+            }
         },
         bottomBar = {
             if (isMainTab) {
