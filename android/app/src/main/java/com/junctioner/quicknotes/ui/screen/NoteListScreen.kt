@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.sp
 import com.junctioner.quicknotes.data.database.NoteEntity
 import com.junctioner.quicknotes.viewmodel.NotesViewModel
 
-private val ListCanvas = Color(0xFFF8F9FB)
+private val ListCanvas = Color(0xFFF4F7FB)
 private val ListInk = Color(0xFF303943)
-private val ListMuted = Color(0xFF9AA3AD)
+private val ListMuted = Color(0xFF8796A7)
 
 @Composable
 fun NoteListScreen(
@@ -89,9 +89,10 @@ private fun NoteListItem(note: NoteEntity, onClick: () -> Unit) {
 
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7EDF5))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 15.dp, vertical = 13.dp),
