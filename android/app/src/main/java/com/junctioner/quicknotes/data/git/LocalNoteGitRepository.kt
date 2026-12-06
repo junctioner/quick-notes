@@ -16,6 +16,9 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
+class MarkdownFileWriteException(cause: Throwable) :
+    Exception("Markdown 文件写入失败", cause)
+
 data class LocalCommitResult(val commitHash: String, val createdNewCommit: Boolean)
 
 /**
@@ -36,8 +39,12 @@ class LocalNoteGitRepository(context: Context) {
                 "记录文件路径无效"
             }
 
-            target.parentFile?.mkdirs()
-            writeAtomically(target, markdown)
+            try {
+                target.parentFile?.mkdirs()
+                writeAtomically(target, markdown)
+            } catch (error: Exception) {
+                throw MarkdownFileWriteException(error)
+            }
 
             val git = openOrInitialize()
             git.use { repository ->
