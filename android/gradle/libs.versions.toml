@@ -10,6 +10,7 @@ navigationCompose = "2.10.2"
 jgit = "6.10.0.202406032230-r"
 junit = "4.13.2"
 androidxTest = "1.6.2"
+androidxTestCore = "1.6.1"
 androidxTestExt = "1.2.1"
 
 [libraries]
