@@ -43,6 +43,22 @@ interface NoteDao {
     @Query("DELETE FROM note_fragments WHERE id = :id AND groupId IS NULL")
     suspend fun deleteDraftFragment(id: String)
 
+    @Query("UPDATE note_fragments SET createdLatitude = :latitude, createdLongitude = :longitude, createdAddress = :address WHERE id = :id")
+    suspend fun updateFragmentCreatedLocation(
+        id: String,
+        latitude: Double,
+        longitude: Double,
+        address: String?
+    )
+
+    @Query("UPDATE note_fragments SET updatedLatitude = :latitude, updatedLongitude = :longitude, updatedAddress = :address WHERE id = :id")
+    suspend fun updateFragmentUpdatedLocation(
+        id: String,
+        latitude: Double,
+        longitude: Double,
+        address: String?
+    )
+
     @Query("DELETE FROM note_fragments WHERE draftKey = :draftKey AND groupId IS NULL AND TRIM(content) = ''")
     suspend fun deleteBlankDraftFragments(draftKey: String)
 
