@@ -6,7 +6,7 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 
 - [x] M1：Android 工程骨架、Compose 主题、页面导航、三个基础页面
 - [x] M2：Room 本地记录
-- [ ] M3：位置获取与地址转换
+- [x] M3：位置获取与地址转换
 - [ ] M4：Markdown 与本地 JGit Commit
 - [ ] M5：Gitee 配置与批量 Push
 - [ ] M6：测试、兼容性验证与发布
@@ -32,6 +32,16 @@ Android 原生 V0 工程，采用 Kotlin + Jetpack Compose，最低支持 Androi
 gradle :app:assembleDebug
 ```
 
+## M3 实施内容
+
+- Manifest 声明 `ACCESS_FINE_LOCATION` 与 `ACCESS_COARSE_LOCATION`，不申请后台定位。
+- 用户首次点击保存时请求前台定位权限；拒绝权限不会阻止保存。
+- 使用 Android 原生 `LocationManager`，不依赖 Google Play Services；优先 GPS（精确权限），并尝试网络定位。
+- 单次定位最多等待 8 秒；超时、定位服务关闭、权限异常或设备无可用 provider 时，继续保存且位置字段为空。
+- 定位成功后使用系统 `Geocoder` 反向解析地址；地址解析失败仍保留经纬度。
+- 时间戳在用户点击保存时生成，不会因定位等待而改变记录时间。
+- 列表和详情沿用“地址 > 经纬度 > 未记录位置”的显示优先级。
+
 ## M2 实施内容
 
 - Room 2.8.5 + KSP 2.3.4；数据库文件位于应用私有目录 `quick-notes.db`。
@@ -49,7 +59,7 @@ gradle :app:assembleDebug
 - **列表**：显示空状态，后续接入 Room 数据。
 - **配置**：展示 Gitee 仓库、Token、分支和 Push 操作的 UI 占位，后续接入安全存储和 JGit。
 
-M2 已包含 Room 数据库；仍不包含定位、Markdown 文件、Git 或网络同步实现。
+M2 已包含 Room 数据库，M3 已接入前台定位与地址转换；Markdown 文件、Git 或网络同步仍未实现。
 
 ## 架构约定
 
