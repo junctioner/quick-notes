@@ -75,7 +75,8 @@ class LocalNoteGitRepository(context: Context) {
         repositoryUrl: String,
         username: String,
         token: String,
-        branch: String
+        branch: String,
+        pendingNotes: List<NoteEntity>
     ): GiteePushResult = mutex.withLock {
         require(repositoryUrl.isNotBlank()) { "请填写 Gitee 仓库 HTTPS 地址" }
         require(username.isNotBlank()) { "请填写 Gitee 用户名" }
@@ -148,10 +149,22 @@ class LocalNoteGitRepository(context: Context) {
                 }
                 throw IllegalStateException(message)
             }
+            val headCommit = org.eclipse.jgit.revwalk.RevWalk(repository.repository).use { walk ->
+                walk.parseCommit(repository.repository.resolve(Constants.HEAD))
+            }
+            val includedNoteIds = pendingNotes.filter { note ->
+                org.eclipse.jgit.treewalk.TreeWalk.forPath(
+                    repository.repository,
+                    NoteMarkdownWriter.relativePath(note),
+                    headCommit.tree
+                )?.use { true } ?: false
+            }.map { it.id }
+
             GiteePushResult(
                 branch = branch,
                 pushedCommit = repository.repository.resolve(Constants.HEAD).name,
-                pushedAt = System.currentTimeMillis()
+                pushedAt = System.currentTimeMillis(),
+                pushedNoteIds = includedNoteIds
             )
         }
     }
