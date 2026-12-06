@@ -42,6 +42,12 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = 0
     )
 
+    val lastPushedAt = repository.lastPushedAt.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = null
+    )
+
     val notes = repository.notes.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
