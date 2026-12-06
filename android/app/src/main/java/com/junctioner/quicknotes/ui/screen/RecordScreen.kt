@@ -18,8 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -37,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -45,11 +44,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.junctioner.quicknotes.viewmodel.NotesViewModel
 
-private val IdeaBlue = Color(0xFF287CF0)
-private val IdeaInk = Color(0xFF19365F)
-private val IdeaMuted = Color(0xFF8493A9)
-private val IdeaGold = Color(0xFFFFB928)
-private val IdeaCanvas = Color(0xFFF4F7FF)
+private val NoteBlue = Color(0xFF4D9BEF)
+private val NoteInk = Color(0xFF303943)
+private val NoteMuted = Color(0xFF9AA3AD)
+private val NoteCanvas = Color(0xFFF8F9FB)
+private val NoteLine = Color(0xFFE9EDF2)
 
 @Composable
 fun RecordScreen(
@@ -82,71 +81,38 @@ fun RecordScreen(
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) {
-        // Whether permission was granted or denied, saving must continue.
         performSave()
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(IdeaCanvas)
+            .background(NoteCanvas)
             .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(54.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFF4EA2FF), Color(0xFF1767DB))
-                        ),
-                        CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Lightbulb,
-                    contentDescription = "灵感灯泡",
-                    tint = Color(0xFFFFE28A),
-                    modifier = Modifier.size(31.dp)
-                )
-            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "随手记",
-                    color = IdeaInk,
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold
+                    color = NoteInk,
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "灵感一现，随手记下。",
-                    color = IdeaMuted,
-                    fontSize = 13.sp
+                    text = "把一闪而过的想法留下来",
+                    color = NoteMuted,
+                    fontSize = 12.sp
                 )
             }
             Icon(
-                imageVector = Icons.Filled.AutoAwesome,
-                contentDescription = null,
-                tint = IdeaGold,
-                modifier = Modifier.size(25.dp)
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "捕捉此刻的灵光",
-                color = IdeaInk,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "一个念头、一句话，先记下来再慢慢整理。",
-                color = IdeaMuted,
-                fontSize = 14.sp
+                imageVector = Icons.Outlined.AutoAwesome,
+                contentDescription = "灵感",
+                tint = NoteBlue,
+                modifier = Modifier.size(23.dp)
             )
         }
 
@@ -154,38 +120,33 @@ fun RecordScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(15.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(horizontal = 17.dp, vertical = 15.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.AutoAwesome,
-                        contentDescription = null,
-                        tint = IdeaGold,
-                        modifier = Modifier.size(19.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .background(NoteBlue, CircleShape)
                     )
                     Text(
-                        text = "新灵感",
-                        color = IdeaInk,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp
+                        text = "新建便签",
+                        color = NoteInk,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
                     )
                     Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = "想到什么，就写什么",
-                        color = IdeaMuted,
-                        fontSize = 12.sp
-                    )
+                    Text(text = "现在", color = NoteMuted, fontSize = 12.sp)
                 }
 
                 OutlinedTextField(
@@ -196,42 +157,38 @@ fun RecordScreen(
                         .weight(1f),
                     placeholder = {
                         Text(
-                            text = "记录你的灵感……\n\n此刻突然想到什么？\n先把它留住。",
-                            color = Color(0xFFADB8C9),
-                            lineHeight = 25.sp
+                            text = "记录你的灵感……",
+                            color = Color(0xFFB8C0C9),
+                            fontSize = 15.sp
                         )
                     },
-                    supportingText = {
-                        Text(
-                            text = "保存时尝试记录时间和位置；不授权定位也可以保存",
-                            color = IdeaMuted,
-                            fontSize = 11.sp
-                        )
-                    },
-                    minLines = 7,
-                    shape = RoundedCornerShape(18.dp),
+                    minLines = 8,
+                    shape = RoundedCornerShape(9.dp),
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color(0xFFFAFCFF),
-                        unfocusedContainerColor = Color(0xFFFAFCFF),
-                        focusedIndicatorColor = Color(0xFF9CC8FF),
-                        unfocusedIndicatorColor = Color(0xFFE6EDF7),
-                        cursorColor = IdeaBlue
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedIndicatorColor = NoteLine,
+                        unfocusedIndicatorColor = NoteLine,
+                        focusedTextColor = NoteInk,
+                        unfocusedTextColor = NoteInk,
+                        cursorColor = NoteBlue
                     )
                 )
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .background(IdeaGold, CircleShape)
+                    Icon(
+                        imageVector = Icons.Outlined.LocationOn,
+                        contentDescription = null,
+                        tint = NoteMuted,
+                        modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "不必完美，记录下来就是好想法的开始",
-                        color = IdeaMuted,
-                        fontSize = 12.sp
+                        text = "保存时记录时间与位置（可选）",
+                        color = NoteMuted,
+                        fontSize = 11.sp
                     )
                 }
             }
@@ -245,7 +202,6 @@ fun RecordScreen(
                 val coarseGranted = context.checkSelfPermission(
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 ) == PackageManager.PERMISSION_GRANTED
-
                 if (fineGranted || coarseGranted) {
                     performSave()
                 } else {
@@ -258,36 +214,22 @@ fun RecordScreen(
                 }
             },
             enabled = content.isNotBlank() && !isSaving,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            shape = RoundedCornerShape(9.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = IdeaBlue,
-                disabledContainerColor = Color(0xFFB8CBE4)
+                containerColor = NoteBlue,
+                disabledContainerColor = Color(0xFFB8C8D8)
             )
         ) {
             if (isSaving) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(21.dp),
+                    modifier = Modifier.size(19.dp),
                     color = Color.White,
                     strokeWidth = 2.dp
                 )
             } else {
-                Icon(
-                    imageVector = Icons.Filled.AutoAwesome,
-                    contentDescription = null,
-                    tint = Color(0xFFFFE28A),
-                    modifier = Modifier.size(19.dp)
-                )
-                Spacer(modifier = Modifier.size(9.dp))
-                Text(
-                    text = "保存这道灵光",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Text("保存便签", fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }
         }
-        Spacer(modifier = Modifier.height(2.dp))
     }
 }
