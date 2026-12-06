@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test-and-build:
@@ -105,6 +105,24 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      # Publish the APK as a public Release asset so it can be downloaded
+      # without authenticating to the Actions artifacts API.
+      - name: Publish APK to GitHub Release
+        if: ${{ github.event_name != 'pull_request' && env.SIGNING_KEYSTORE_BASE64 != '' && env.SIGNING_KEYSTORE_PASSWORD != '' && env.SIGNING_KEY_ALIAS != '' && env.SIGNING_KEY_PASSWORD != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Android build #${{ github.run_number }}
+          body: |
+            Automated Android APK build from GitHub Actions.
+            Workflow run: ${{ github.run_id }}
+            Commit: ${{ github.sha }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          draft: false
+          prerelease: true
+          fail_on_unmatched_files: true
 
       - name: Explain skipped APK build
         if: ${{ env.SIGNING_KEYSTORE_BASE64 == '' || env.SIGNING_KEYSTORE_PASSWORD == '' || env.SIGNING_KEY_ALIAS == '' || env.SIGNING_KEY_PASSWORD == '' }}
