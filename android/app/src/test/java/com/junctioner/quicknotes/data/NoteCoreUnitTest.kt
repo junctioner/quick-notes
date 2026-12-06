@@ -20,7 +20,7 @@ class NoteTitleGeneratorTest {
 
     @Test
     fun truncatesLongTitleToThirtyCharactersPlusEllipsis() {
-        val title = NoteTitleGenerator.create("一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十")
+        val title = NoteTitleGenerator.create("一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十")
         assertEquals(31, title.length)
         assertTrue(title.endsWith("…"))
     }
