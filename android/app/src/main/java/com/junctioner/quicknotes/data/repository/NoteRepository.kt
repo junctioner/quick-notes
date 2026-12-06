@@ -33,6 +33,18 @@ class NoteRepository(
         return note
     }
 
+    suspend fun getPendingExports(): List<NoteEntity> = noteDao.getPendingExports()
+
+    suspend fun updateExportState(
+        id: String,
+        markdownStatus: String,
+        gitStatus: String,
+        commitHash: String?,
+        lastError: String?
+    ) = noteDao.updateExportState(
+        id, markdownStatus, gitStatus, commitHash, lastError
+    )
+
     private fun createTitle(content: String): String {
         val firstLine = content.lineSequence()
             .map { it.trim() }
