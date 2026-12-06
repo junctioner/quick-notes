@@ -59,6 +59,7 @@ fun RecordScreen(
     onError: (String) -> Unit
 ) {
     val fragments by viewModel.draftFragments.collectAsState()
+    val isArchiving by viewModel.isArchiving.collectAsState()
     var isSaving by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     var hasLocationPermission by rememberSaveable {
@@ -148,7 +149,7 @@ fun RecordScreen(
                     )
                     IconButton(
                         onClick = {
-                            if (!isSaving && fragments.any { it.content.isNotBlank() }) {
+                            if (!isArchiving && !isSaving && fragments.any { it.content.isNotBlank() }) {
                                 isSaving = true
                                 viewModel.saveDraftAsGroup(
                                     onSaved = {
@@ -162,7 +163,7 @@ fun RecordScreen(
                                 )
                             }
                         },
-                        enabled = !isSaving && fragments.any { it.content.isNotBlank() }
+                        enabled = !isArchiving && !isSaving && fragments.any { it.content.isNotBlank() }
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Save,
@@ -210,7 +211,7 @@ fun RecordScreen(
                                         viewModel.reorderDraftFragments(reordered)
                                     }
                                 },
-                                enabled = index > 0,
+                                enabled = !isArchiving && index > 0,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
@@ -230,7 +231,7 @@ fun RecordScreen(
                                         viewModel.reorderDraftFragments(reordered)
                                     }
                                 },
-                                enabled = index < fragments.lastIndex,
+                                enabled = !isArchiving && index < fragments.lastIndex,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
@@ -242,6 +243,7 @@ fun RecordScreen(
                             }
                             IconButton(
                                 onClick = { viewModel.deleteDraftFragment(fragment.id) },
+                                enabled = !isArchiving,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
@@ -258,6 +260,7 @@ fun RecordScreen(
                                 editorText = value
                                 viewModel.updateFragment(fragment.id, value, onError)
                             },
+                            enabled = !isArchiving,
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = {
                                 Text(
@@ -288,7 +291,8 @@ fun RecordScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
-                        onClick = { viewModel.addFragment(onError = onError) }
+                        onClick = { viewModel.addFragment(onError = onError) },
+                        enabled = !isArchiving
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Add,
