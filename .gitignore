@@ -2,3 +2,4 @@ quick-notes-signing-baseline.zip
 android/ANDROID_KEYSTORE_BASE64.txt
 android/README.txt
 android/github-secrets.txt
+build_apk/
